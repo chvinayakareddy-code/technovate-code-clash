@@ -428,7 +428,8 @@ function showRegistrations(){
 
 eventFilter.addEventListener("change",showRegistrations);
 
-downloadBtn.addEventListener("click",()=>{
+
+downloadBtn.addEventListener("click", () => {
 
  const selected = eventFilter.value;
 
@@ -442,58 +443,94 @@ downloadBtn.addEventListener("click",()=>{
  }
 
  if(typeof XLSX === "undefined"){
-  message.textContent = "Excel library could not load. Check internet connection.";
+  message.textContent = "Excel library could not load.";
   return;
  }
 
- const rows = [];
-
- filtered.forEach(record => {
-
-  const isCodeClash = record.event === "Code Clash";
-
-  const members = isCodeClash
-   ? [record]
-   : (Array.isArray(record.members) ? record.members : []);
-
-  const row = {
-   Event:record.event || "",
-   Team_Name:record.teamName || "",
-   Game:record.game || "",
-   Total_Members:members.length
-  };
-
-  members.forEach((member,index) => {
-
-   const number = index + 1;
-
-   row["Member_" + number + "_Name"] = member.name || "";
-   row["Member_" + number + "_Registration"] = member.regNo || "";
-   row["Member_" + number + "_Branch"] = member.branch || "";
-   row["Member_" + number + "_Email"] = member.email || "";
-
-  });
-
-  rows.push(row);
- });
-
- const worksheet = XLSX.utils.json_to_sheet(rows);
  const workbook = XLSX.utils.book_new();
 
- XLSX.utils.book_append_sheet(
-  workbook,
-  worksheet,
-  "Registrations"
- );
+ const eventNames = selected === "All"
+  ? events
+  : [selected];
+
+ eventNames.forEach(eventName => {
+
+  const records = filtered.filter(r => r.event === eventName);
+  if(records.length === 0) return;
+
+  const rows = [];
+
+  if(eventName === "Code Clash") {
+
+   records.forEach((record,index) => {
+    rows.push({
+     "Student No": index + 1,
+     "Student Name": record.name || "",
+     "Registration Number": record.regNo || "",
+     "Branch": record.branch || "",
+     "Email": record.email || ""
+    });
+   });
+
+  } else {
+
+   records.forEach((record,index) => {
+
+    const members = Array.isArray(record.members)
+     ? record.members
+     : [];
+
+    const row = {
+     "Team": "Team " + (index + 1),
+     "Team Name": record.teamName || "",
+     "Game": record.game || ""
+    };
+
+    members.forEach((member,i) => {
+
+     const n = i + 1;
+
+     row["Member " + n + " - Name"] = member.name || "";
+     row["Member " + n + " - Reg No"] = member.regNo || "";
+     row["Member " + n + " - Branch"] = member.branch || "";
+     row["Member " + n + " - Email"] = member.email || "";
+
+    });
+
+    rows.push(row);
+
+   });
+
+  }
+
+  const worksheet = XLSX.utils.json_to_sheet(rows);
+
+  worksheet["!cols"] = Object.keys(rows[0]).map(key => ({
+   wch: Math.max(key.length + 3, 20)
+  }));
+
+  worksheet["!autofilter"] = {
+   ref: worksheet["!ref"]
+  };
+
+  XLSX.utils.book_append_sheet(
+   workbook,
+   worksheet,
+   eventName.substring(0,31)
+  );
+
+ });
 
  const filename = selected === "All"
   ? "TECHNOVATE_All_Registrations.xlsx"
   : selected.replace(/[^a-z0-9]/gi,"_") + ".xlsx";
 
- XLSX.writeFile(workbook,filename);
+ XLSX.writeFile(workbook, filename);
 
- message.textContent = "Excel file downloaded successfully.";
+ message.textContent = "Excel downloaded successfully.";
+
 });
+
 
 logoutBtn.addEventListener("click",async()=>{
 
