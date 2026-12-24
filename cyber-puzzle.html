@@ -1,192 +1,139 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cyber Security Puzzle | TECHNOVATE 2027</title>
-
 <style>
 *{box-sizing:border-box}
 body{
-  margin:0;
-  background:#07051b;
-  color:white;
-  font-family:Arial,sans-serif;
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:linear-gradient(135deg,#080f20,#172033,#26364d);
+ color:#e8edf5;
 }
-.poster{
-  position:relative;
-  width:100%;
-  max-width:1400px;
-  margin:auto;
-  aspect-ratio:1536 / 1024;
-  background-image:url("./cyber-puzzle-art.png");
-background-position:center;
-background-size:100% 100%;
-background-repeat:no-repeat;
+header{
+ text-align:center;
+ padding:35px 15px;
+ background:#101a2d;
+ border-bottom:2px solid #a9c7ff;
 }
-.registration{
-  position:absolute;
-  top:14%;
-  right:4%;
-  width:35%;
-  height:73%;
-  padding:3%;
-  border:2px solid #9b75ff;
-  border-radius:18px;
-  background:rgba(7,8,32,.96);
-  box-shadow:0 0 20px #8055ff;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  overflow:auto;
+header h1{
+ color:#a9c7ff;
+ font-size:30px;
+ letter-spacing:2px;
 }
-h2{
-  text-align:center;
-  color:#75efff;
-  margin:0 0 12px;
-  font-size:clamp(15px,2vw,25px);
+header h2{color:#f0f3f8}
+header p{color:#b8c6dd}
+.container{max-width:700px;width:90%;margin:30px auto}
+.card{
+ background:#17243a;
+ border:1px solid #8297b5;
+ border-radius:14px;
+ padding:24px;
+ margin-bottom:22px;
+ box-shadow:0 5px 20px #0005;
 }
+h3{color:#a9c7ff}
 label{
-  font-size:clamp(10px,1vw,14px);
-  margin:5px 0;
-  color:#d8d5ff;
+ display:block;
+ margin-top:15px;
+ font-weight:bold;
+ color:#dbe5f3;
 }
 input,select{
-  width:100%;
-  padding:9px;
-  margin-bottom:5px;
-  border:1px solid #6855b7;
-  border-radius:7px;
-  background:#101630;
-  color:white;
-  font-size:clamp(10px,1vw,14px);
+ width:100%;
+ padding:13px;
+ margin-top:7px;
+ border:1px solid #7186a5;
+ border-radius:7px;
+ background:#0d192c;
+ color:white;
+}
+input:focus,select:focus{
+ outline:none;
+ border-color:#a9c7ff;
 }
 .member{
-  padding:9px;
-  margin-top:8px;
-  border:1px solid #51458d;
-  border-radius:9px;
-}
-.member h3{
-  margin:0 0 8px;
-  color:#a997ff;
-  font-size:14px;
+ border-top:1px solid #7186a5;
+ margin-top:20px;
+ padding-top:10px;
 }
 button{
-  width:100%;
-  padding:12px;
-  margin-top:10px;
-  border:0;
-  border-radius:8px;
-  background:linear-gradient(90deg,#5cecff,#a77aff);
-  color:#080b24;
-  font-weight:bold;
-  cursor:pointer;
-}
-.note{
-  text-align:center;
-  font-size:11px;
-  color:#c4c1df;
-}
-@media(max-width:700px){
-  .poster{
-    aspect-ratio:auto;
-    min-height:1050px;
-    background-size:100% auto;
-    background-position:top center;
-    background-color:#07051b;
-  }
-  .registration{
-    top:420px;
-    left:5%;
-    right:auto;
-    width:90%;
-    height:auto;
-    max-height:none;
-    padding:20px;
-    overflow:visible;
-  }
-  h2{font-size:22px}
-  label{font-size:13px}
-  input,select{font-size:14px;padding:11px}
+ width:100%;
+ padding:14px;
+ margin-top:24px;
+ border:0;
+ border-radius:7px;
+ background:linear-gradient(90deg,#7186a5,#b8c6dd);
+ color:#101a2d;
+ font-weight:bold;
+ font-size:16px;
+ cursor:pointer;
 }
 </style>
 </head>
-
 <body>
-<div class="poster">
-<form class="registration" id="teamForm">
-  <h2>TEAM REGISTRATION</h2>
+<header>
+ <h1>TECHNOVATE 2027</h1>
+ <h2>CYBER SECURITY PUZZLE</h2>
+ <p>Think Smart • Find the Clue • Solve the Mystery</p>
+</header>
 
-  <label>Team Name</label>
-  <input name="teamName" placeholder="Enter Team Name" required>
+<div class="container">
+ <div class="card">
+  <h3>About the Event</h3>
+  <p>Challenge your logical thinking and cybersecurity awareness through exciting puzzles and security scenarios.</p>
+  <p><b>Team Size:</b> 3–4 Members</p>
+ </div>
 
-  <label>Number of Members</label>
-  <select id="memberCount" required>
+ <div class="card">
+  <h3>Team Registration</h3>
+  <form id="teamForm">
+   <label>Team Name</label>
+   <input name="teamName" required>
+
+   <label>Number of Members</label>
+   <select id="memberCount" required>
     <option value="">Select Members</option>
     <option value="3">3 Members</option>
     <option value="4">4 Members</option>
-  </select>
+   </select>
 
-   <div id="members">
-  <div class="member">
-    <h3>Member 1 (Team Leader)</h3>
-    <label>Full Name</label>
-    <input name="name1" placeholder="Full Name" required>
-    <label>Registration Number</label>
-    <input name="reg1" placeholder="Registration Number" required>
-    <label>Branch</label>
-    <input name="branch1" placeholder="Branch" required>
-    <label>Email ID</label>
-    <input name="email1" type="email" placeholder="Email ID" required>
-  </div>
+   <div id="members"></div>
+   <button type="submit">SUBMIT REGISTRATION</button>
+  </form>
+ </div>
 </div>
 
-  <button type="submit">REGISTER NOW</button>
-  <p class="note">Minimum 3 | Maximum 4 Members</p>
-</form>
-</div>
 <script>
-const count = document.getElementById("memberCount");
-const members = document.getElementById("members");
+const count=document.getElementById("memberCount");
+const members=document.getElementById("members");
 
-count.addEventListener("change", function () {
-  members.innerHTML = "";
-
-  const total = Number(count.value);
-
-  if (total !== 3 && total !== 4) return;
-
-  for (let i = 1; i <= total; i++) {
-    const block = document.createElement("div");
-    block.className = "member";
-
-    block.innerHTML = `
-      <h3>Member ${i} ${i === 1 ? "(Team Leader)" : ""}</h3>
-
-      <label>Full Name</label>
-      <input name="name${i}" placeholder="Full Name" required>
-
-      <label>Registration Number</label>
-      <input name="reg${i}" placeholder="Registration Number" required>
-
-      <label>Branch</label>
-      <input name="branch${i}" placeholder="Branch" required>
-
-      <label>Email ID</label>
-      <input name="email${i}" type="email" placeholder="Email ID" required>
-    `;
-
-    members.appendChild(block);
-  }
+count.addEventListener("change",function(){
+ members.innerHTML="";
+ for(let i=1;i<=Number(count.value);i++){
+  members.innerHTML+=`
+   <div class="member">
+    <h3>Member ${i} ${i===1?"(Team Leader)":""}</h3>
+    <label>Full Name</label>
+    <input name="name${i}" required>
+    <label>Registration Number</label>
+    <input name="reg${i}" required>
+    <label>Branch</label>
+    <input name="branch${i}" required>
+    <label>Email ID</label>
+    <input type="email" name="email${i}" required>
+   </div>`;
+ }
 });
 
-document.getElementById("teamForm").addEventListener("submit", function(e) {
-  e.preventDefault();
-  alert("Form validation successful! Backend connection is pending.");
+document.getElementById("teamForm").addEventListener("submit",function(e){
+ e.preventDefault();
+ alert("Form checked successfully! Registration storage is not connected yet.");
 });
-  console.log("Member registration script loaded");
 </script>
-
 </body>
 </html>
+
