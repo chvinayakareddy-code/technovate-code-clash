@@ -5,133 +5,232 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TECHNOVATE 2027</title>
+
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{
-  font-family:Arial,sans-serif;
-  background:#070b19;color:white;
+font-family:Arial,sans-serif;
+background:#050816;
+color:white;
+overflow-x:hidden;
+}
+body:before{
+content:"";
+position:fixed;
+inset:-50%;
+background:
+radial-gradient(circle at 20% 30%,#123b82 0,transparent 30%),
+radial-gradient(circle at 80% 70%,#50136d 0,transparent 30%);
+animation:bgmove 12s ease-in-out infinite alternate;
+z-index:-2;
+}
+@keyframes bgmove{
+from{transform:translate(-4%,-3%) scale(1)}
+to{transform:translate(4%,3%) scale(1.2)}
 }
 header{
-  display:flex;justify-content:space-between;align-items:center;
-  padding:22px 7%;border-bottom:1px solid #202b49;
-  background:#0a1022;
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:22px 8%;
+border-bottom:1px solid #ffffff20;
 }
-.logo{font-size:23px;font-weight:800;color:#72d8ff}
-.logo span{color:#a78bfa}
-nav a{color:#dce6ff;text-decoration:none;margin-left:22px;font-size:14px}
+.logo{
+font-size:23px;
+font-weight:bold;
+color:#60eaff;
+letter-spacing:2px;
+text-shadow:0 0 15px #00cfff;
+}
+nav a{
+color:white;
+text-decoration:none;
+margin-left:20px;
+font-size:14px;
+}
+nav a:hover{color:#60eaff}
 .hero{
-  min-height:490px;padding:110px 7% 90px;text-align:center;
-  background:radial-gradient(ellipse at 50% 20%,#243b78 0%,#101a3b 40%,#070b19 78%);
+min-height:490px;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+text-align:center;
+padding:65px 20px;
 }
 .tag{
-  display:inline-block;padding:9px 18px;border:1px solid #527aff;
-  border-radius:30px;color:#9bdfff;font-size:12px;letter-spacing:2px;
+color:#67e8f9;
+letter-spacing:5px;
+font-size:13px;
+margin-bottom:25px;
 }
-h1{font-size:clamp(38px,7vw,76px);margin:28px 0 18px;line-height:1.08}
-h1 span{
-  background:linear-gradient(90deg,#56d9ff,#a78bfa);
-  -webkit-background-clip:text;color:transparent;
+.hero h1{
+font-size:clamp(38px,8vw,76px);
+font-weight:900;
+background:linear-gradient(90deg,#fff,#55dfff,#b58cff,#fff);
+background-size:250%;
+-webkit-background-clip:text;
+color:transparent;
+animation:shine 5s linear infinite,appear 1.2s ease;
 }
-.hero p{color:#b9c5e2;font-size:17px;line-height:1.7}
-.btn{
-  display:inline-block;margin-top:30px;padding:15px 30px;
-  border-radius:9px;background:linear-gradient(90deg,#287cff,#8558ff);
-  color:white;text-decoration:none;font-weight:bold;
-  box-shadow:0 0 25px #416cff55;
+@keyframes shine{to{background-position:250% center}}
+@keyframes appear{
+from{opacity:0;transform:translateY(35px)}
+to{opacity:1;transform:translateY(0)}
 }
-section{padding:65px 7%}
-.section-title{text-align:center;font-size:34px;margin-bottom:12px}
-.sub{text-align:center;color:#9eaccb;margin-bottom:38px}
+.hero p{
+color:#b8c5df;
+margin-top:22px;
+line-height:1.7;
+max-width:600px;
+}
+.explore{
+display:inline-block;
+margin-top:32px;
+padding:15px 30px;
+border-radius:30px;
+color:white;
+text-decoration:none;
+background:linear-gradient(90deg,#087cff,#873bff);
+box-shadow:0 0 25px #287dff80;
+transition:.3s;
+}
+.explore:hover{transform:scale(1.08);box-shadow:0 0 35px #00cfff}
+.section{
+padding:45px 8% 80px;
+}
+.section h2{
+text-align:center;
+font-size:32px;
+margin-bottom:12px;
+}
+.sub{
+text-align:center;
+color:#9baac7;
+margin-bottom:40px;
+}
 .events{
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
-  gap:22px;
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+gap:23px;
 }
 .card{
-  background:linear-gradient(145deg,#141e39,#0d1429);
-  border:1px solid #283b66;border-radius:16px;padding:26px;
-  min-height:210px;transition:.3s;
+position:relative;
+padding:28px 23px;
+min-height:215px;
+border:1px solid #5b8cff55;
+border-radius:18px;
+background:linear-gradient(145deg,#111d38dd,#17112ddd);
+transition:.35s;
+overflow:hidden;
+animation:float 4s ease-in-out infinite;
+}
+.card:nth-child(even){animation-delay:1s}
+@keyframes float{
+0%,100%{transform:translateY(0)}
+50%{transform:translateY(-7px)}
+}
+.card:before{
+content:"";
+position:absolute;
+width:120px;height:120px;
+background:#287dff30;
+filter:blur(40px);
+top:-40px;right:-30px;
 }
 .card:hover{
-  transform:translateY(-7px);border-color:#69caff;
-  box-shadow:0 10px 35px #356bff30;
+transform:translateY(-10px) scale(1.025);
+border-color:#60eaff;
+box-shadow:0 0 28px #287dff60;
 }
-.number{color:#72d8ff;font-size:13px;letter-spacing:2px}
-.card h3{font-size:21px;margin:18px 0 12px}
-.card p{color:#aab8d6;line-height:1.6;font-size:14px}
+.card .icon{font-size:35px;margin-bottom:20px}
+.card h3{font-size:20px;margin-bottom:12px}
+.card p{color:#aebbd4;font-size:14px;line-height:1.6}
 .card a{
-  display:inline-block;margin-top:20px;color:#83dfff;
-  text-decoration:none;font-weight:bold;
+display:inline-block;
+margin-top:20px;
+color:#65eaff;
+text-decoration:none;
+font-weight:bold;
 }
 footer{
-  text-align:center;padding:28px;color:#8997b8;
-  border-top:1px solid #202b49;font-size:13px;
+text-align:center;
+padding:25px;
+color:#8494b3;
+border-top:1px solid #ffffff20;
+font-size:13px;
 }
 @media(max-width:600px){
-  header{padding:18px 5%}
-  nav a{margin-left:10px;font-size:12px}
-  .hero{padding:90px 6%}
-  section{padding:50px 6%}
+header{padding:18px 5%;flex-wrap:wrap;gap:15px}
+nav a{margin-left:10px;font-size:12px}
+.hero{min-height:420px}
+.section{padding-left:5%;padding-right:5%}
 }
 </style>
 </head>
+
 <body>
 <header>
-  <div class="logo">TECH<span>NOVATE</span></div>
-  <nav><a href="#home">Home</a><a href="#events">Events</a></nav>
+<div class="logo">TECHNOVATE <span>2027</span></div>
+<nav>
+<a href="index.html">Home</a>
+<a href="#events">Events</a>
+</nav>
 </header>
 
-<main>
-<section class="hero" id="home">
-  <div class="tag">INNOVATE • COMPETE • CREATE</div>
-  <h1>WELCOME TO<br><span>TECHNICAL COMPETITION 2027</span></h1>
-  <p>Explore technology, challenge your skills and showcase your innovation.<br>
-  Your journey starts here.</p>
-  <a class="btn" href="#events">EXPLORE EVENTS ↓</a>
+<section class="hero">
+<div class="tag">INNOVATE • CREATE • COMPETE</div>
+<h1>WELCOME TO<br>TECHNICAL COMPETITION 2027</h1>
+<p>Explore your skills, challenge your creativity and experience the future of technology at TECHNOVATE 2027.</p>
+<a href="#events" class="explore">EXPLORE EVENTS ↓</a>
 </section>
 
-<section id="events">
-  <h2 class="section-title">Explore Events</h2>
-  <p class="sub">Choose your challenge. Show your talent.</p>
+<section class="section" id="events">
+<h2>Explore Events</h2>
+<p class="sub">Choose your challenge. Showcase your talent.</p>
 
-  <div class="events">
-    <article class="card">
-      <div class="number">01 / CODING</div>
-      <h3>Code Clash</h3>
-      <p>Test your programming logic and problem-solving skills.</p>
-      <a href="code-clash.html">Explore Event →</a>
-    </article>
+<div class="events">
 
-    <article class="card">
-      <div class="number">02 / CYBER SECURITY</div>
-      <h3>Cyber Security Puzzle</h3>
-      <p>Identify phishing attempts and solve safe cybersecurity puzzles.</p>
-      <a href="cyber-puzzle.html">Explore Event →</a>
-    </article>
+<div class="card">
+<div class="icon">💻</div>
+<h3>Code Clash</h3>
+<p>Test your programming knowledge and logical thinking.</p>
+<a href="code-clash.html">Explore Event →</a>
+</div>
 
-    <article class="card">
-      <div class="number">03 / ARTIFICIAL INTELLIGENCE</div>
-      <h3>AI Website Challenge</h3>
-      <p>Use AI tools creatively to design and present a website.</p>
-      <a href="ai-website.html">Explore Event →</a>
-    </article>
+<div class="card">
+<div class="icon">🛡️</div>
+<h3>Cyber Security Puzzle</h3>
+<p>Identify phishing attempts and solve safe cybersecurity puzzles.</p>
+<a href="cyber-puzzle.html">Explore Event →</a>
+</div>
 
-    <article class="card">
-      <div class="number">04 / TECHNOLOGY</div>
-      <h3>Tech Debt</h3>
-      <p>Explore technical challenges and present smart solutions.</p>
-      <a href="tech-debt.html">Explore Event →</a>
-    </article>
+<div class="card">
+<div class="icon">🤖</div>
+<h3>AI Website Challenge</h3>
+<p>Build creative websites using AI-powered tools.</p>
+<a href="ai-website.html">Explore Event →</a>
+</div>
 
-    <article class="card">
-      <div class="number">05 / E-SPORTS</div>
-      <h3>E-Sports</h3>
-      <p>Bring your team together for a competitive gaming event.</p>
-      <a href="esports.html">Explore Event →</a>
-    </article>
-  </div>
+<div class="card">
+<div class="icon">⚙️</div>
+<h3>Tech Debt</h3>
+<p>Discover technical problems and propose smart solutions.</p>
+<a href="tech-debt.html">Explore Event →</a>
+</div>
+
+<div class="card">
+<div class="icon">🎮</div>
+<h3>E-Sports</h3>
+<p>Bring your gaming skills and teamwork to the arena.</p>
+<a href="esports.html">Explore Event →</a>
+</div>
+
+</div>
 </section>
-</main>
 
-<footer>© 2027 TECHNOVATE | Technical Competition</footer>
+<footer>
+© 2027 TECHNOVATE | All Rights Reserved
+</footer>
 </body>
 </html>
