@@ -7,233 +7,240 @@
 <title>Code Clash | TECHNOVATE 2027</title>
 
 <style>
-*{
-box-sizing:border-box;
-margin:0;
-padding:0;
-}
+*{box-sizing:border-box}
 
 body{
-font-family:Arial,sans-serif;
-background:#050b16;
-color:white;
+ margin:0;
+ font-family:Georgia,serif;
+ background:#030914;
+ color:#e5faff;
+ overflow-x:hidden;
 }
 
 header{
-padding:20px 7%;
-background:#0b1528;
-border-bottom:1px solid #087eaa;
+ text-align:center;
+ padding:28px 15px;
+ background:linear-gradient(120deg,#030914,#102d50,#030914);
+ border-bottom:1px solid #00cfff;
+ position:relative;
+ z-index:2;
 }
 
-header a{
-color:#55e5ff;
-text-decoration:none;
-font-weight:bold;
+header h1{
+ margin:0;
+ font-size:clamp(27px,5vw,45px);
+ letter-spacing:5px;
+ color:#e7faff;
+ text-shadow:0 0 15px #00cfff;
 }
 
-/* HERO SECTION */
+header p{
+ color:#55dfff;
+ letter-spacing:4px;
+ font-size:12px;
+}
+
+.container{
+ max-width:1100px;
+ margin:35px auto;
+ padding:15px;
+ position:relative;
+ z-index:1;
+}
 
 .hero{
-text-align:center;
-padding:90px 20px;
-background:
-radial-gradient(
-ellipse at 50% 45%,
-#075a8c 0%,
-#102b50 42%,
-#050b16 85%
-);
-position:relative;
-overflow:hidden;
+ text-align:center;
+ padding:65px 20px;
+ position:relative;
+ overflow:hidden;
+ border:1px solid #008fc9;
+ background:radial-gradient(ellipse at center,#123d69,#091b32 65%,#030914);
+ box-shadow:0 0 25px #00cfff22;
+ animation:fadeUp 1.2s ease;
 }
 
-.hero:before,
-.hero:after{
-content:"";
-position:absolute;
-width:180px;
-height:180px;
-border:2px solid #00dfff66;
-border-radius:50%;
-box-shadow:0 0 45px #00cfff66;
-animation:glow 4s infinite alternate;
+.hero:before,.hero:after{
+ content:"";
+ position:absolute;
+ width:150px;
+ height:150px;
+ border:1px solid #00dfff;
+ transform:rotate(45deg);
+ opacity:.35;
 }
 
-.hero:before{
-left:-100px;
-top:20px;
-}
-
-.hero:after{
-right:-100px;
-bottom:-80px;
-}
-
-@keyframes glow{
-to{
-transform:scale(1.5);
-opacity:.3;
-}
-}
+.hero:before{top:-110px;left:-60px}
+.hero:after{bottom:-110px;right:-60px}
 
 .tag{
-color:#54eaff;
-letter-spacing:4px;
-font-size:12px;
+ color:#55eaff;
+ letter-spacing:5px;
+ font-size:12px;
 }
 
-h1{
-font-size:clamp(40px,8vw,72px);
-margin:25px 0;
-}
-
-h1 span{
-background:linear-gradient(90deg,#00eaff,#398aff);
--webkit-background-clip:text;
-color:transparent;
+.hero h2{
+ margin:18px 0;
+ font-size:clamp(38px,8vw,75px);
+ letter-spacing:7px;
+ background:linear-gradient(90deg,#008cff,#ffffff,#00eaff,#ffffff,#008cff);
+ background-size:250% auto;
+ color:transparent;
+ background-clip:text;
+ -webkit-background-clip:text;
+ animation:chrome 5s linear infinite,titleReveal 1.4s ease;
 }
 
 .hero p{
-color:#c4eaff;
-line-height:1.8;
+ color:#c8edff;
+ font-size:17px;
+ line-height:1.9;
 }
 
-/* MAIN CONTENT */
-
-main{
-max-width:900px;
-margin:auto;
-padding:30px 20px;
+.content{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:25px;
+ margin-top:30px;
 }
 
 .card{
-background:linear-gradient(145deg,#102440,#091426);
-border:1px solid #17628b;
-border-radius:16px;
-padding:25px;
-margin:22px 0;
-box-shadow:0 0 25px #00cfff12;
-transition:.3s;
+ position:relative;
+ background:linear-gradient(145deg,#102b4a,#071323);
+ border:1px solid #087eae;
+ padding:28px;
+ box-shadow:0 0 22px #0009, inset 0 0 15px #00cfff08;
+ animation:fadeUp 1.5s ease both;
 }
 
-.card:hover{
-border-color:#00dfff;
-box-shadow:0 0 25px #00cfff30;
+.card:before{
+ content:"";
+ position:absolute;
+ inset:6px;
+ border:1px solid #00dfff20;
+ pointer-events:none;
 }
 
-h2{
-color:#52e4ff;
-margin-bottom:18px;
-font-size:23px;
+.card h3{
+ color:#55eaff;
+ font-size:25px;
+ border-bottom:1px solid #087eae;
+ padding-bottom:12px;
 }
 
-.note{
-color:#b6cde0;
-font-size:14px;
-line-height:1.8;
-}
-
-/* EVENT DETAILS */
-
-.event-info{
-display:grid;
-grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
-gap:15px;
-margin-top:20px;
+.description{
+ font-size:17px;
+ line-height:1.9;
+ color:#c8e5f5;
 }
 
 .info{
-background:#0b1d33;
-border:1px solid #174f78;
-border-radius:12px;
-padding:18px;
-text-align:center;
+ line-height:2.2;
+ color:#a9d9f0;
 }
-
-.info h3{
-color:#55eaff;
-margin-bottom:8px;
-}
-
-/* REGISTRATION */
 
 label{
-display:block;
-margin:17px 0 8px;
-color:#d8efff;
+ display:block;
+ margin-top:17px;
+ color:#d8f5ff;
+ font-weight:bold;
 }
 
-input,
-select{
-width:100%;
-padding:14px;
-border-radius:8px;
-border:1px solid #28658c;
-background:#081629;
-color:white;
-font-size:15px;
-outline:none;
+input{
+ width:100%;
+ padding:13px;
+ margin-top:8px;
+ border:1px solid #087eae;
+ background:#061426;
+ color:white;
+ font-size:15px;
+ border-radius:3px;
+ transition:.3s;
 }
 
-input:focus,
-select:focus{
-border-color:#00eaff;
-box-shadow:0 0 10px #00cfff55;
-}
-
-.member{
-margin-top:22px;
-padding:20px;
-border:1px solid #28658c;
-border-radius:12px;
-background:#0b1a2e;
-}
-
-.member h3{
-color:#55eaff;
-margin-bottom:12px;
+input:focus{
+ outline:none;
+ border-color:#00eaff;
+ box-shadow:0 0 12px #00cfff55;
 }
 
 button{
-width:100%;
-padding:15px;
-border:0;
-border-radius:9px;
-background:linear-gradient(90deg,#008cff,#00dfff);
-color:#031326;
-font-size:16px;
-font-weight:bold;
-margin-top:22px;
-cursor:pointer;
-transition:.3s;
+ width:100%;
+ padding:15px;
+ margin-top:23px;
+ border:1px solid #00eaff;
+ background:linear-gradient(100deg,#006dce,#00eaff,#008cff);
+ background-size:200% auto;
+ color:#031323;
+ font-weight:bold;
+ letter-spacing:3px;
+ font-size:15px;
+ cursor:pointer;
+ transition:.4s;
 }
 
 button:hover{
-transform:translateY(-3px);
-box-shadow:0 0 22px #00dfff88;
+ background-position:right center;
+ box-shadow:0 0 20px #00dfff88;
+ transform:translateY(-3px);
 }
 
 .status{
-color:#b6cde0;
-font-size:13px;
-line-height:1.7;
-margin-top:14px;
+ display:none;
+ margin-top:18px;
+ padding:15px;
+ border:1px solid #00cfff;
+ color:#dffaff;
+ line-height:1.7;
 }
 
 footer{
-text-align:center;
-color:#91adc5;
-padding:25px;
-border-top:1px solid #174365;
+ text-align:center;
+ padding:25px;
+ margin-top:40px;
+ background:#020812;
+ border-top:1px solid #087eae;
+ color:#9edfff;
+ letter-spacing:2px;
 }
 
-@media(max-width:600px){
-.hero{
-padding:75px 15px;
+.particle{
+ position:fixed;
+ bottom:-10px;
+ width:3px;
+ height:3px;
+ background:#00eaff;
+ border-radius:50%;
+ opacity:.6;
+ pointer-events:none;
+ box-shadow:0 0 7px #00dfff;
+ animation:floatUp linear infinite;
 }
-.card{
-padding:20px;
+
+@keyframes chrome{
+ to{background-position:250% center}
 }
+
+@keyframes fadeUp{
+ from{opacity:0;transform:translateY(30px)}
+ to{opacity:1;transform:translateY(0)}
+}
+
+@keyframes titleReveal{
+ from{opacity:0;letter-spacing:20px}
+ to{opacity:1;letter-spacing:7px}
+}
+
+@keyframes floatUp{
+ 0%{transform:translateY(0);opacity:0}
+ 20%{opacity:.7}
+ 100%{transform:translateY(-110vh);opacity:0}
+}
+
+@media(max-width:750px){
+ .content{grid-template-columns:1fr}
+ .hero{padding:48px 15px}
+ .hero h2{letter-spacing:3px}
+ .container{margin:20px auto}
 }
 </style>
 </head>
@@ -241,149 +248,94 @@ padding:20px;
 <body>
 
 <header>
-<a href="index.html">← TECHNOVATE 2027</a>
+ <h1>TECHNOVATE 2027</h1>
+ <p>INNOVATION • CREATIVITY • TECHNOLOGY</p>
 </header>
 
-<div class="hero">
+<div class="container">
 
-<div class="tag">EVENT 01 • CODING CHALLENGE</div>
+ <section class="hero">
+  <div class="tag">THE GRAND TECHNICAL EVENT</div>
+  <h2>CODE CLASH</h2>
+  <p>
+   Think Logically. Code Creatively. Solve Efficiently.<br>
+   Challenge your programming knowledge and showcase
+   your problem-solving skills.
+  </p>
+ </section>
 
-<h1>CODE <span>CLASH</span></h1>
+ <div class="content">
 
-<p>
-Think Faster. Code Smarter. Win the Challenge.<br>
-Welcome to the TECHNOVATE Coding Arena 2027.
-</p>
+  <section class="card">
+   <h3>About the Event</h3>
 
+   <p class="description">
+    Code Clash is an individual programming competition
+    designed to test coding knowledge, logical thinking
+    and problem-solving abilities.
+    Participants will face programming challenges and
+    demonstrate their technical skills.
+   </p>
+
+   <div class="info">
+    <b>Participation:</b> Individual<br>
+    <b>Registration:</b> Online<br>
+    <b>Event:</b> Programming Competition
+   </div>
+  </section>
+
+  <section class="card">
+   <h3>Individual Registration</h3>
+
+   <form id="codeClashForm">
+
+    <label>Full Name</label>
+    <input name="name" placeholder="Enter your full name" required>
+
+    <label>Registration Number</label>
+    <input name="regNo" placeholder="Enter registration number" required>
+
+    <label>Branch</label>
+    <input name="branch" placeholder="Enter your branch" required>
+
+    <label>Email ID</label>
+    <input name="email" type="email" placeholder="Enter email address" required>
+
+    <button type="submit">REGISTER NOW</button>
+   </form>
+
+   <div class="status" id="status">
+    <b>Registration Details Checked!</b><br>
+    Basic form validation successful.
+    Actual registration confirmation is pending because database connection is not configured.
+   </div>
+  </section>
+
+ </div>
 </div>
-
-<main>
-
-<div class="card">
-
-<h2>About the Event</h2>
-
-<p class="note">
-Code Clash is an individual coding competition
-designed to test programming knowledge,
-logical thinking and problem-solving skills.
-Show your coding skills and compete with
-other participants.
-</p>
-
-<div class="event-info">
-
-<div class="info">
-<h3>01</h3>
-<p>Individual Event</p>
-</div>
-
-<div class="info">
-<h3>CODING</h3>
-<p>Technical Challenge</p>
-</div>
-
-<div class="info">
-<h3>2027</h3>
-<p>TECHNOVATE</p>
-</div>
-
-</div>
-</div>
-
-<div class="card">
-
-<h2>Competition Rules</h2>
-
-<ul style="padding-left:22px;color:#c5d9ec;line-height:2">
-
-<li>Individual participation only.</li>
-
-<li>Participants must provide correct details.</li>
-
-<li>Use of unfair practices is prohibited.</li>
-
-<li>Follow the instructions given by coordinators.</li>
-
-<li>Competition guidelines will be announced before the test.</li>
-
-</ul>
-
-</div>
-
-<div class="card">
-
-<h2>Individual Registration</h2>
-
-<form id="codeClashForm">
-
-<label>Full Name</label>
-<input
-type="text"
-name="name"
-placeholder="Enter your full name"
-required
->
-
-<label>Registration Number</label>
-<input
-type="text"
-name="regNo"
-placeholder="Enter registration number"
-required
->
-
-<label>Branch</label>
-<select name="branch" required>
-<option value="">Select branch</option>
-<option>CSE</option>
-<option>IT</option>
-<option>ECE</option>
-<option>EEE</option>
-<option>Mechanical</option>
-<option>Civil</option>
-<option>Other</option>
-</select>
-
-<label>Email ID</label>
-<input
-type="email"
-name="email"
-placeholder="Enter email address"
-required
->
-
-<button type="submit">REGISTER NOW</button>
-
-<p class="status" id="status">
-Registration preview only. Backend is not connected yet,
-so details will not be saved online.
-</p>
-
-</form>
-
-</div>
-
-</main>
 
 <footer>
-© 2027 TECHNOVATE | CODE CLASH
+ TECHNOVATE 2027 | CODE CLASH
 </footer>
 
 <script>
-
 document.getElementById("codeClashForm")
 .addEventListener("submit",function(e){
+ e.preventDefault();
 
-e.preventDefault();
+ if(!this.reportValidity()) return;
 
-if(!this.reportValidity()) return;
-
-document.getElementById("status").textContent =
-"Registration details checked successfully! Backend connection pending.";
-
+ document.getElementById("status").style.display="block";
 });
 
+for(let i=0;i<22;i++){
+ const particle=document.createElement("div");
+ particle.className="particle";
+ particle.style.left=Math.random()*100+"%";
+ particle.style.animationDuration=(5+Math.random()*8)+"s";
+ particle.style.animationDelay=Math.random()*8+"s";
+ document.body.appendChild(particle);
+}
 </script>
 
 </body>
