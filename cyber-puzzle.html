@@ -9,105 +9,128 @@
 *{box-sizing:border-box}
 body{
   margin:0;
-  font-family:Arial,sans-serif;
-  color:white;
   background:#07051b;
+  color:white;
+  font-family:Arial,sans-serif;
 }
-.hero{
-  min-height:270px;
-  padding:55px 20px 35px;
-  text-align:center;
-  background:
-    radial-gradient(circle at 20% 30%,#5224a5 0,transparent 35%),
-    radial-gradient(circle at 80% 20%,#075a91 0,transparent 35%),
-    linear-gradient(135deg,#08051d,#111039,#061c36);
-  border-bottom:1px solid #7b4cff;
+.poster{
+  position:relative;
+  width:100%;
+  max-width:1400px;
+  margin:auto;
+  aspect-ratio:1536 / 1024;
+  background:url("cyber-puzzle-art.png") center/100% 100% no-repeat;
 }
-.tag{color:#62f5ff;letter-spacing:4px;font-size:12px}
-h1{
-  margin:18px 0 10px;
-  font-size:clamp(32px,7vw,60px);
-  color:#d9c6ff;
-  text-shadow:0 0 20px #8a45ff;
-}
-.hero p{color:#c7c5e7}
-main{
-  max-width:850px;
-  margin:30px auto;
-  padding:20px;
-}
-.panel{
-  background:linear-gradient(145deg,#151337,#091d37);
-  border:1px solid #7654d8;
+.registration{
+  position:absolute;
+  top:14%;
+  right:4%;
+  width:35%;
+  height:73%;
+  padding:3%;
+  border:2px solid #9b75ff;
   border-radius:18px;
-  padding:25px;
-  box-shadow:0 0 25px #5124a533;
+  background:rgba(7,8,32,.96);
+  box-shadow:0 0 20px #8055ff;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  overflow:auto;
 }
-h2{color:#65eaff;text-align:center}
-label{display:block;margin:16px 0 7px;color:#d8d5ff}
+h2{
+  text-align:center;
+  color:#75efff;
+  margin:0 0 12px;
+  font-size:clamp(15px,2vw,25px);
+}
+label{
+  font-size:clamp(10px,1vw,14px);
+  margin:5px 0;
+  color:#d8d5ff;
+}
 input,select{
   width:100%;
-  padding:13px;
-  border:1px solid #554c9c;
-  border-radius:9px;
-  background:#090d27;
+  padding:9px;
+  margin-bottom:5px;
+  border:1px solid #6855b7;
+  border-radius:7px;
+  background:#101630;
   color:white;
-  font-size:15px;
+  font-size:clamp(10px,1vw,14px);
 }
 .member{
-  margin-top:18px;
-  padding:15px;
-  border:1px solid #344d83;
-  border-radius:12px;
-  background:#0a1530;
+  padding:9px;
+  margin-top:8px;
+  border:1px solid #51458d;
+  border-radius:9px;
 }
-.member h3{color:#bba3ff;margin-top:0}
+.member h3{
+  margin:0 0 8px;
+  color:#a997ff;
+  font-size:14px;
+}
 button{
   width:100%;
-  margin-top:22px;
-  padding:15px;
+  padding:12px;
+  margin-top:10px;
   border:0;
-  border-radius:10px;
+  border-radius:8px;
+  background:linear-gradient(90deg,#5cecff,#a77aff);
   color:#080b24;
-  background:linear-gradient(90deg,#5df5ff,#b18aff);
-  font-size:16px;
   font-weight:bold;
   cursor:pointer;
 }
-.note{text-align:center;color:#aaa9c9;font-size:13px}
+.note{
+  text-align:center;
+  font-size:11px;
+  color:#c4c1df;
+}
+@media(max-width:700px){
+  .poster{
+    aspect-ratio:auto;
+    min-height:1050px;
+    background-size:100% auto;
+    background-position:top center;
+    background-color:#07051b;
+  }
+  .registration{
+    top:420px;
+    left:5%;
+    right:auto;
+    width:90%;
+    height:auto;
+    max-height:none;
+    padding:20px;
+    overflow:visible;
+  }
+  h2{font-size:22px}
+  label{font-size:13px}
+  input,select{font-size:14px;padding:11px}
+}
 </style>
 </head>
 
 <body>
-<header class="hero">
-  <div class="tag">TECHNOVATE 2027 PRESENTS</div>
-  <h1>CYBER SECURITY PUZZLE</h1>
-  <p>Think Smart. Detect the Clue. Solve the Mystery.</p>
-</header>
+<div class="poster">
+<form class="registration" id="teamForm">
+  <h2>TEAM REGISTRATION</h2>
 
-<main>
-<section class="panel">
-  <h2>Team Registration</h2>
-  <p class="note">Register your team with 3 or 4 members.</p>
+  <label>Team Name</label>
+  <input name="teamName" placeholder="Enter Team Name" required>
 
-  <form id="teamForm">
-    <label>Team Name</label>
-    <input name="teamName" placeholder="Enter Team Name" required>
+  <label>Number of Members</label>
+  <select id="memberCount" required>
+    <option value="">Select Members</option>
+    <option value="3">3 Members</option>
+    <option value="4">4 Members</option>
+  </select>
 
-    <label>Number of Members</label>
-    <select id="memberCount" required>
-      <option value="">Select Members</option>
-      <option value="3">3 Members</option>
-      <option value="4">4 Members</option>
-    </select>
+  <div id="members"></div>
 
-    <div id="members"></div>
-
-    <button type="submit">REGISTER TEAM</button>
-  </form>
-  <p class="note">Registration preview only. Backend connection is pending.</p>
-</section>
-</main>
+  <button type="submit">REGISTER NOW</button>
+  <p class="note">Minimum 3 | Maximum 4 Members</p>
+</form>
+</div>
 
 <script>
 const count=document.getElementById("memberCount");
@@ -115,21 +138,19 @@ const members=document.getElementById("members");
 
 count.addEventListener("change",function(){
   members.innerHTML="";
-  const total=Number(this.value);
-
-  for(let i=1;i<=total;i++){
+  for(let i=1;i<=Number(this.value);i++){
     const block=document.createElement("div");
     block.className="member";
     block.innerHTML=`
       <h3>Member ${i} ${i===1?"(Team Leader)":""}</h3>
       <label>Full Name</label>
-      <input name="member${i}Name" placeholder="Full Name" required>
+      <input name="name${i}" placeholder="Full Name" required>
       <label>Registration Number</label>
-      <input name="member${i}Reg" placeholder="Registration Number" required>
+      <input name="reg${i}" placeholder="Registration Number" required>
       <label>Branch</label>
-      <input name="member${i}Branch" placeholder="Branch" required>
+      <input name="branch${i}" placeholder="Branch" required>
       <label>Email ID</label>
-      <input name="member${i}Email" type="email" placeholder="Email ID" required>
+      <input name="email${i}" type="email" placeholder="Email ID" required>
     `;
     members.appendChild(block);
   }
