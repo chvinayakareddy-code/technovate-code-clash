@@ -338,33 +338,23 @@ function showRegistrations(){
  message.textContent =
   "Showing " + filtered.length + " registration(s).";
 
- filtered.forEach(record => {
+ filtered.forEach((record,index) => {
 
   const row = document.createElement("tr");
 
-  const details = document.createElement("td");
+  const isCodeClash = record.event === "Code Clash";
 
-  let members = [];
+  const members = isCodeClash
+   ? [record]
+   : (Array.isArray(record.members) ? record.members : []);
 
-  if(record.event === "Code Clash"){
-   members = [record];
-  }else if(Array.isArray(record.members)){
-   members = record.members;
-  }
-
-  details.textContent = members.map((m,i) =>
-   (i+1) + ". " + (m.name || "") +
-   " | " + (m.regNo || "") +
-   " | " + (m.branch || "") +
-   " | " + (m.email || "")
-  ).join("\n");
+  const teamName = record.teamName || record.name || "Individual";
 
   const values = [
    record.event || "",
-   record.teamName || record.name || "",
+   teamName,
    record.game || "-",
-   members.length,
-   details.textContent || "-"
+   isCodeClash ? "1 Student" : members.length + " Members"
   ];
 
   values.forEach(value => {
@@ -373,7 +363,71 @@ function showRegistrations(){
    row.appendChild(cell);
   });
 
+  const actionCell = document.createElement("td");
+
+  const viewButton = document.createElement("button");
+  viewButton.textContent = "View Details";
+  viewButton.style.cssText =
+   "padding:9px 13px;background:#087eae;color:white;border:0;border-radius:6px;cursor:pointer;";
+
+  actionCell.appendChild(viewButton);
+  row.appendChild(actionCell);
+
   registrationList.appendChild(row);
+
+  const detailRow = document.createElement("tr");
+  detailRow.style.display = "none";
+
+  const detailCell = document.createElement("td");
+  detailCell.colSpan = 5;
+  detailCell.style.whiteSpace = "normal";
+
+  const heading = document.createElement("h3");
+  heading.textContent = "Student / Team Member Details";
+  heading.style.color = "#42dfff";
+  detailCell.appendChild(heading);
+
+  members.forEach((member,i) => {
+
+   const box = document.createElement("div");
+
+   box.style.cssText =
+    "padding:14px;margin-top:12px;border:1px solid #31516c;border-radius:8px;background:#081321;";
+
+   const title = document.createElement("strong");
+   title.textContent = isCodeClash
+    ? "Student Details"
+    : "Member " + (i+1) + (i===0 ? " (Team Leader)" : "");
+
+   title.style.color = "#42dfff";
+   box.appendChild(title);
+
+   const fields = [
+    ["Full Name",member.name],
+    ["Registration Number",member.regNo],
+    ["Branch",member.branch],
+    ["Email",member.email]
+   ];
+
+   fields.forEach(([label,value]) => {
+    const p = document.createElement("p");
+    p.style.cssText = "margin-top:8px;color:#d2e1ef;";
+    p.textContent = label + ": " + (value || "-");
+    box.appendChild(p);
+   });
+
+   detailCell.appendChild(box);
+
+  });
+
+  detailRow.appendChild(detailCell);
+  registrationList.appendChild(detailRow);
+
+  viewButton.addEventListener("click",() => {
+   const isOpen = detailRow.style.display !== "none";
+   detailRow.style.display = isOpen ? "none" : "table-row";
+   viewButton.textContent = isOpen ? "View Details" : "Hide Details";
+  });
 
  });
 
