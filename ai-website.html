@@ -159,7 +159,9 @@ form.addEventListener("submit", async function (e) {
       createdAt: serverTimestamp()
     });
 
-    alert("Team Registration Successful!");
+    const status = document.getElementById("status");
+status.textContent = "Team Registration Successful!";
+status.style.display = "block";
     form.reset();
     members.innerHTML = "";
 
