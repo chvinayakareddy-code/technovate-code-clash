@@ -134,17 +134,14 @@ button{
   <p class="note">Minimum 3 | Maximum 4 Members</p>
 </form>
 </div>
-
 <script>
-const count=document.getElementById("memberCount");
-const members=document.getElementById("members");
+const count = document.getElementById("memberCount");
+const members = document.getElementById("members");
 
-count.addEventListener("change",function(){
-  members.innerHTML="";
-  count.addEventListener("change", function () {
+count.addEventListener("change", function () {
   members.innerHTML = "";
 
-  const total = parseInt(count.value, 10);
+  const total = Number(count.value);
 
   if (total !== 3 && total !== 4) return;
 
@@ -152,10 +149,8 @@ count.addEventListener("change",function(){
     const block = document.createElement("div");
     block.className = "member";
 
-    const leader = i === 1 ? " (Team Leader)" : "";
-
     block.innerHTML = `
-      <h3>Member ${i}${leader}</h3>
+      <h3>Member ${i} ${i === 1 ? "(Team Leader)" : ""}</h3>
 
       <label>Full Name</label>
       <input name="name${i}" placeholder="Full Name" required>
@@ -173,12 +168,12 @@ count.addEventListener("change",function(){
     members.appendChild(block);
   }
 });
-});
 
-document.getElementById("teamForm").addEventListener("submit",function(e){
+document.getElementById("teamForm").addEventListener("submit", function(e) {
   e.preventDefault();
   alert("Form validation successful! Backend connection is pending.");
 });
 </script>
+
 </body>
 </html>
