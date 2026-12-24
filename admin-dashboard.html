@@ -630,7 +630,41 @@ downloadBtn.addEventListener("click", () => {
 
 });
 
+addQuestionBtn.addEventListener("click", async () => {
 
+ const title = questionTitle.value.trim();
+ const description = questionDescription.value.trim();
+ const duration = Number(testDuration.value);
+
+ if(!title || !description || duration < 1){
+  message.textContent = "Please enter all question details correctly.";
+  return;
+ }
+
+ addQuestionBtn.disabled = true;
+ addQuestionBtn.textContent = "SAVING...";
+
+ try{
+  await addDoc(collection(db,"codingQuestions"), {
+   title: title,
+   description: description,
+   createdAt: serverTimestamp()
+  });
+
+  questionTitle.value = "";
+  questionDescription.value = "";
+
+  message.textContent = "Question added successfully.";
+
+ }catch(error){
+  console.error(error);
+  message.textContent = "Unable to save question. Check Firestore rules.";
+ }finally{
+  addQuestionBtn.disabled = false;
+  addQuestionBtn.textContent = "ADD QUESTION";
+ }
+
+});
 
 logoutBtn.addEventListener("click",async()=>{
 
