@@ -438,7 +438,7 @@ downloadBtn.addEventListener("click", () => {
  );
 
  if(filtered.length === 0){
-  message.textContent = "No records available to download.";
+  message.textContent = "No records available.";
   return;
  }
 
@@ -449,9 +449,7 @@ downloadBtn.addEventListener("click", () => {
 
  const workbook = XLSX.utils.book_new();
 
- const eventNames = selected === "All"
-  ? events
-  : [selected];
+ const eventNames = selected === "All" ? events : [selected];
 
  eventNames.forEach(eventName => {
 
@@ -462,14 +460,17 @@ downloadBtn.addEventListener("click", () => {
 
   if(eventName === "Code Clash") {
 
+   rows.push(["STUDENT REGISTRATIONS"]);
+   rows.push(["Student No", "Student Name", "Registration Number", "Branch", "Email"]);
+
    records.forEach((record,index) => {
-    rows.push({
-     "Student No": index + 1,
-     "Student Name": record.name || "",
-     "Registration Number": record.regNo || "",
-     "Branch": record.branch || "",
-     "Email": record.email || ""
-    });
+    rows.push([
+     "Student " + (index + 1),
+     record.name || "",
+     record.regNo || "",
+     record.branch || "",
+     record.email || ""
+    ]);
    });
 
   } else {
@@ -480,37 +481,60 @@ downloadBtn.addEventListener("click", () => {
      ? record.members
      : [];
 
-    const row = {
-     "Team": "Team " + (index + 1),
-     "Team Name": record.teamName || "",
-     "Game": record.game || ""
-    };
+    const maxMembers = 4;
+    const row = ["TEAM " + (index + 1)];
 
-    members.forEach((member,i) => {
+    for(let i = 0; i < maxMembers; i++){
 
-     const n = i + 1;
+     const member = members[i] || {};
 
-     row["Member " + n + " - Name"] = member.name || "";
-     row["Member " + n + " - Reg No"] = member.regNo || "";
-     row["Member " + n + " - Branch"] = member.branch || "";
-     row["Member " + n + " - Email"] = member.email || "";
+     row.push(
+      i < members.length ? "MEMBER " + (i + 1) : "",
+      member.name || "",
+      member.regNo || "",
+      member.branch || "",
+      member.email || ""
+     );
 
-    });
+    }
 
     rows.push(row);
 
    });
 
+   const header = ["TEAM"];
+
+   for(let i = 1; i <= 4; i++){
+    header.push(
+     "MEMBER " + i,
+     "Name",
+     "Registration Number",
+     "Branch",
+     "Email"
+    );
+   }
+
+   rows.unshift(header);
+   rows.unshift([eventName.toUpperCase() + " REGISTRATIONS"]);
+
   }
 
-  const worksheet = XLSX.utils.json_to_sheet(rows);
+  const worksheet = XLSX.utils.aoa_to_sheet(rows);
 
-  worksheet["!cols"] = Object.keys(rows[0]).map(key => ({
-   wch: Math.max(key.length + 3, 20)
+  worksheet["!cols"] = [
+   {wch:16},
+   {wch:16},{wch:24},{wch:24},{wch:18},{wch:30},
+   {wch:16},{wch:24},{wch:24},{wch:18},{wch:30},
+   {wch:16},{wch:24},{wch:24},{wch:18},{wch:30},
+   {wch:16},{wch:24},{wch:24},{wch:18},{wch:30}
+  ];
+
+  worksheet["!rows"] = rows.map((row,index) => ({
+   hpt: index < 2 ? 28 : 85
   }));
 
   worksheet["!autofilter"] = {
-   ref: worksheet["!ref"]
+   ref: "A2:U" + rows.length
   };
 
   XLSX.utils.book_append_sheet(
@@ -525,11 +549,12 @@ downloadBtn.addEventListener("click", () => {
   ? "TECHNOVATE_All_Registrations.xlsx"
   : selected.replace(/[^a-z0-9]/gi,"_") + ".xlsx";
 
- XLSX.writeFile(workbook, filename);
+ XLSX.writeFile(workbook,filename);
 
  message.textContent = "Excel downloaded successfully.";
 
 });
+
 
 
 logoutBtn.addEventListener("click",async()=>{
