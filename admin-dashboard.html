@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,7 +6,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin Dashboard | TECHNOVATE 2027</title>
 
-<!-- Excel Library -->
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
 <style>
@@ -41,21 +41,16 @@ header p{color:#a9bed3;font-size:12px;margin-top:5px}
  cursor:pointer;
 }
 
+.logout:hover{background:#60243a}
+
 main{
  max-width:1200px;
  margin:auto;
  padding:30px 20px;
 }
 
-.welcome{
- margin-bottom:25px;
-}
-
-.welcome h1{
- font-size:30px;
- margin-bottom:10px;
-}
-
+.welcome{margin-bottom:25px}
+.welcome h1{font-size:30px;margin-bottom:10px}
 .welcome p{color:#9eb5ce}
 
 .stats{
@@ -83,10 +78,7 @@ main{
  margin-bottom:25px;
 }
 
-.panel h2{
- color:#42dfff;
- margin-bottom:18px;
-}
+.panel h2{color:#42dfff;margin-bottom:18px}
 
 .controls{
  display:flex;
@@ -114,9 +106,7 @@ select{
  cursor:pointer;
 }
 
-.table-wrap{
- overflow-x:auto;
-}
+.table-wrap{overflow-x:auto}
 
 table{
  width:100%;
@@ -132,11 +122,7 @@ th,td{
  font-size:13px;
 }
 
-th{
- color:#42dfff;
- background:#14263b;
-}
-
+th{color:#42dfff;background:#14263b}
 td{color:#d2e1ef}
 
 #message{
@@ -149,6 +135,12 @@ footer{
  text-align:center;
  padding:25px;
  color:#8299b1;
+}
+
+@media(max-width:600px){
+ main{padding:20px 12px}
+ .panel{padding:15px}
+ .welcome h1{font-size:25px}
 }
 </style>
 </head>
@@ -234,7 +226,6 @@ footer{
  </div>
 
 </section>
-
 </main>
 
 <footer>
@@ -250,12 +241,11 @@ import {
  signOut
 } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
 
-
 import {
  collection,
  onSnapshot
 } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
- 
+
 const events = [
  "Code Clash",
  "Cyber Security Puzzle",
@@ -270,6 +260,8 @@ const message = document.getElementById("message");
 const registrationList = document.getElementById("registrationList");
 const eventFilter = document.getElementById("eventFilter");
 
+const logoutBtn = document.getElementById("logoutBtn");
+const downloadBtn = document.getElementById("downloadBtn");
 
 onAuthStateChanged(auth, (user) => {
 
@@ -278,25 +270,28 @@ onAuthStateChanged(auth, (user) => {
   return;
  }
 
- onSnapshot(collection(db,"registrations"), (snapshot) => {
+ onSnapshot(
+  collection(db,"registrations"),
 
-  allRegistrations = snapshot.docs.map(doc => ({
-   id: doc.id,
-   ...doc.data()
-  }));
+  (snapshot) => {
 
-  updateDashboard();
+   allRegistrations = snapshot.docs.map(doc => ({
+    id:doc.id,
+    ...doc.data()
+   }));
 
- }, (error) => {
+   updateDashboard();
 
-  console.error(error);
-  message.textContent = "Unable to load live registrations.";
+  },
 
- });
+  (error) => {
+   console.error(error);
+   message.textContent = "Unable to load live registrations.";
+  }
+ );
 
 });
 
- 
 function updateDashboard(){
 
  document.getElementById("totalCount").textContent =
@@ -314,7 +309,6 @@ function updateDashboard(){
   allRegistrations.filter(r => r.event === "E-Sports").length;
 
  showRegistrations();
-
 }
 
 function showRegistrations(){
@@ -335,7 +329,7 @@ function showRegistrations(){
  message.textContent =
   "Showing " + filtered.length + " registration(s).";
 
- filtered.forEach((record,index) => {
+ filtered.forEach(record => {
 
   const row = document.createElement("tr");
 
@@ -361,8 +355,8 @@ function showRegistrations(){
   });
 
   const actionCell = document.createElement("td");
-
   const viewButton = document.createElement("button");
+
   viewButton.textContent = "View Details";
   viewButton.style.cssText =
    "padding:9px 13px;background:#087eae;color:white;border:0;border-radius:6px;cursor:pointer;";
@@ -377,7 +371,6 @@ function showRegistrations(){
 
   const detailCell = document.createElement("td");
   detailCell.colSpan = 5;
-  detailCell.style.whiteSpace = "normal";
 
   const heading = document.createElement("h3");
   heading.textContent = "Student / Team Member Details";
@@ -392,6 +385,7 @@ function showRegistrations(){
     "padding:14px;margin-top:12px;border:1px solid #31516c;border-radius:8px;background:#081321;";
 
    const title = document.createElement("strong");
+
    title.textContent = isCodeClash
     ? "Student Details"
     : "Member " + (i+1) + (i===0 ? " (Team Leader)" : "");
@@ -414,25 +408,27 @@ function showRegistrations(){
    });
 
    detailCell.appendChild(box);
-
   });
 
   detailRow.appendChild(detailCell);
   registrationList.appendChild(detailRow);
 
   viewButton.addEventListener("click",() => {
+
    const isOpen = detailRow.style.display !== "none";
+
    detailRow.style.display = isOpen ? "none" : "table-row";
-   viewButton.textContent = isOpen ? "View Details" : "Hide Details";
+
+   viewButton.textContent =
+    isOpen ? "View Details" : "Hide Details";
   });
 
  });
-
 }
 
 eventFilter.addEventListener("change",showRegistrations);
 
-document.getElementById("downloadBtn").addEventListener("click",()=>{
+downloadBtn.addEventListener("click",()=>{
 
  const selected = eventFilter.value;
 
@@ -442,6 +438,11 @@ document.getElementById("downloadBtn").addEventListener("click",()=>{
 
  if(filtered.length === 0){
   message.textContent = "No records available to download.";
+  return;
+ }
+
+ if(typeof XLSX === "undefined"){
+  message.textContent = "Excel library could not load. Check internet connection.";
   return;
  }
 
@@ -456,10 +457,10 @@ document.getElementById("downloadBtn").addEventListener("click",()=>{
    : (Array.isArray(record.members) ? record.members : []);
 
   const row = {
-   Event: record.event || "",
-   Team_Name: record.teamName || "",
-   Game: record.game || "",
-   Total_Members: members.length
+   Event:record.event || "",
+   Team_Name:record.teamName || "",
+   Game:record.game || "",
+   Total_Members:members.length
   };
 
   members.forEach((member,index) => {
@@ -474,7 +475,6 @@ document.getElementById("downloadBtn").addEventListener("click",()=>{
   });
 
   rows.push(row);
-
  });
 
  const worksheet = XLSX.utils.json_to_sheet(rows);
@@ -492,29 +492,23 @@ document.getElementById("downloadBtn").addEventListener("click",()=>{
 
  XLSX.writeFile(workbook,filename);
 
+ message.textContent = "Excel file downloaded successfully.";
 });
 
- const worksheet = XLSX.utils.json_to_sheet(rows);
- const workbook = XLSX.utils.book_new();
+logoutBtn.addEventListener("click",async()=>{
 
- XLSX.utils.book_append_sheet(
-  workbook,
-  worksheet,
-  "Registrations"
- );
+ logoutBtn.disabled = true;
+ logoutBtn.textContent = "LOGGING OUT...";
 
- const filename = selected === "All"
-  ? "TECHNOVATE_All_Registrations.xlsx"
-  : selected.replace(/[^a-z0-9]/gi,"_") + ".xlsx";
-
- XLSX.writeFile(workbook,filename);
-
-});
-
-document.getElementById("logoutBtn").addEventListener("click",async()=>{
-
- await signOut(auth);
- window.location.href = "admin.html";
+ try{
+  await signOut(auth);
+  window.location.href = "admin.html";
+ }catch(error){
+  console.error(error);
+  message.textContent = "Logout failed. Please try again.";
+  logoutBtn.disabled = false;
+  logoutBtn.textContent = "LOGOUT";
+ }
 
 });
 
