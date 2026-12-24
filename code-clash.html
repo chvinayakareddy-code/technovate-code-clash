@@ -10,128 +10,332 @@
 *{box-sizing:border-box}
 
 body{
-  margin:0;
-  background:#030b20;
-  font-family:Arial,sans-serif;
-  color:white;
+ margin:0;
+ font-family:Georgia,serif;
+ background:#050608;
+ color:#e5e7eb;
+ overflow-x:hidden;
 }
 
-.poster{
-  position:relative;
-  width:100%;
-  max-width:1400px;
-  margin:auto;
-  aspect-ratio:1672 / 941;
-  background:url("code-clash-art.png") center/100% 100% no-repeat;
+header{
+ text-align:center;
+ padding:28px 15px;
+ background:linear-gradient(120deg,#050608,#252a32,#050608);
+ border-bottom:1px solid #aeb6c2;
+ position:relative;
+ z-index:2;
 }
 
-.registration{
-  position:absolute;
-  top:14%;
-  right:4.5%;
-  width:35%;
-  height:73%;
-  padding:5% 3% 2%;
-  border:2px solid #00dfff;
-  border-radius:20px;
-  background:rgba(3,15,39,.97);
-  box-shadow:0 0 18px #00bfff;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
+header h1{
+ margin:0;
+ font-size:clamp(27px,5vw,45px);
+ letter-spacing:5px;
+ color:#e7eaf0;
+ text-shadow:0 0 15px #aeb6c2;
 }
 
-.registration h2{
-  text-align:center;
-  color:#00eaff;
-  font-size:clamp(14px,2vw,27px);
-  margin:0 0 15px;
+header p{
+ color:#aeb6c2;
+ letter-spacing:4px;
+ font-size:12px;
 }
 
-.registration input{
-  width:100%;
-  padding:12px;
-  margin:7px 0;
-  border:1px solid #078bd4;
-  border-radius:9px;
-  background:#071a37;
-  color:white;
-  font-size:clamp(11px,1.2vw,16px);
-  outline:none;
+.container{
+ max-width:1100px;
+ margin:35px auto;
+ padding:15px;
+ position:relative;
+ z-index:1;
 }
 
-.registration input:focus{
-  border-color:#00eaff;
-  box-shadow:0 0 8px #00dfff;
+.hero{
+ text-align:center;
+ padding:65px 20px;
+ position:relative;
+ overflow:hidden;
+ border:1px solid #89919d;
+ background:radial-gradient(ellipse at center,#303741,#11151b 65%,#050608);
+ box-shadow:0 0 25px #aeb6c222;
+ animation:fadeUp 1.2s ease;
 }
 
-.registration button{
-  width:100%;
-  padding:13px;
-  margin-top:12px;
-  border:0;
-  border-radius:9px;
-  background:#00dfff;
-  color:#031027;
-  font-size:clamp(12px,1.3vw,18px);
-  font-weight:bold;
-  cursor:pointer;
+.hero:before,.hero:after{
+ content:"";
+ position:absolute;
+ width:150px;
+ height:150px;
+ border:1px solid #aeb6c2;
+ transform:rotate(45deg);
+ opacity:.35;
 }
 
-.registration button:hover{
-  background:#65efff;
+.hero:before{top:-110px;left:-60px}
+.hero:after{bottom:-110px;right:-60px}
+
+.tag{
+ color:#bfc6d0;
+ letter-spacing:5px;
+ font-size:12px;
 }
 
-@media(max-width:700px){
-  .poster{
-    aspect-ratio:auto;
-    min-height:850px;
-    background-size:auto 430px;
-    background-position:top center;
-    background-color:#030b20;
-  }
+.hero h2{
+ margin:18px 0;
+ font-size:clamp(38px,8vw,75px);
+ letter-spacing:7px;
+ background:linear-gradient(90deg,#747e8b,#ffffff,#9ca6b3,#ffffff,#747e8b);
+ background-size:250% auto;
+ color:transparent;
+ background-clip:text;
+ -webkit-background-clip:text;
+ animation:chrome 5s linear infinite,titleReveal 1.4s ease;
+}
 
-  .registration{
-    top:450px;
-    left:5%;
-    right:auto;
-    width:90%;
-    height:auto;
-    min-height:350px;
-    padding:22px;
-  }
+.hero p{
+ color:#d0d5dd;
+ font-size:17px;
+ line-height:1.9;
+}
 
-  .registration h2{font-size:22px}
-  .registration input{font-size:15px;padding:13px}
-  .registration button{font-size:16px}
+.content{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:25px;
+ margin-top:30px;
+}
+
+.card{
+ position:relative;
+ background:linear-gradient(145deg,#20252d,#0b0e13);
+ border:1px solid #77818f;
+ padding:28px;
+ box-shadow:0 0 22px #0009, inset 0 0 15px #ffffff08;
+ animation:fadeUp 1.5s ease both;
+}
+
+.card:before{
+ content:"";
+ position:absolute;
+ inset:6px;
+ border:1px solid #ffffff16;
+ pointer-events:none;
+}
+
+.card h3{
+ color:#e1e5eb;
+ font-size:25px;
+ border-bottom:1px solid #7c8795;
+ padding-bottom:12px;
+}
+
+.description{
+ font-size:17px;
+ line-height:1.9;
+ color:#d2d7df;
+}
+
+.info{
+ line-height:2.2;
+ color:#bfc6d0;
+}
+
+label{
+ display:block;
+ margin-top:17px;
+ color:#e0e4eb;
+ font-weight:bold;
+}
+
+input{
+ width:100%;
+ padding:13px;
+ margin-top:8px;
+ border:1px solid #737d8b;
+ background:#090c11;
+ color:white;
+ font-size:15px;
+ border-radius:3px;
+ transition:.3s;
+}
+
+input:focus{
+ outline:none;
+ border-color:#e2e7ef;
+ box-shadow:0 0 12px #aeb6c255;
+}
+
+button{
+ width:100%;
+ padding:15px;
+ margin-top:23px;
+ border:1px solid #e1e5eb;
+ background:linear-gradient(100deg,#626d7b,#f0f2f5,#7b8592);
+ background-size:200% auto;
+ color:#090c11;
+ font-weight:bold;
+ letter-spacing:3px;
+ font-size:15px;
+ cursor:pointer;
+ transition:.4s;
+}
+
+button:hover{
+ background-position:right center;
+ box-shadow:0 0 20px #cbd2dc88;
+ transform:translateY(-3px);
+}
+
+.status{
+ display:none;
+ margin-top:18px;
+ padding:15px;
+ border:1px solid #aeb6c2;
+ color:#e5e7eb;
+ line-height:1.7;
+}
+
+footer{
+ text-align:center;
+ padding:25px;
+ margin-top:40px;
+ background:#030405;
+ border-top:1px solid #77818f;
+ color:#bfc6d0;
+ letter-spacing:2px;
+}
+
+.particle{
+ position:fixed;
+ bottom:-10px;
+ width:3px;
+ height:3px;
+ background:#e7edf5;
+ border-radius:50%;
+ opacity:.6;
+ pointer-events:none;
+ box-shadow:0 0 7px #dce5f2;
+ animation:floatUp linear infinite;
+}
+
+@keyframes chrome{
+ to{background-position:250% center}
+}
+
+@keyframes fadeUp{
+ from{opacity:0;transform:translateY(30px)}
+ to{opacity:1;transform:translateY(0)}
+}
+
+@keyframes titleReveal{
+ from{opacity:0;letter-spacing:20px}
+ to{opacity:1;letter-spacing:7px}
+}
+
+@keyframes floatUp{
+ 0%{transform:translateY(0);opacity:0}
+ 20%{opacity:.7}
+ 100%{transform:translateY(-110vh);opacity:0}
+}
+
+@media(max-width:750px){
+ .content{grid-template-columns:1fr}
+ .hero{padding:48px 15px}
+ .hero h2{letter-spacing:3px}
+ .container{margin:20px auto}
 }
 </style>
 </head>
 
 <body>
 
-<div class="poster">
+<header>
+ <h1>TECHNOVATE 2027</h1>
+ <p>INNOVATION • CREATIVITY • TECHNOLOGY</p>
+</header>
 
-<form class="registration" id="codeClashForm">
-  <h2>Individual Registration</h2>
+<div class="container">
 
-  <input name="name" placeholder="Full Name" required>
-  <input name="regNo" placeholder="Registration Number" required>
-  <input name="branch" placeholder="Branch" required>
-  <input name="email" type="email" placeholder="Email ID" required>
+ <section class="hero">
+  <div class="tag">THE GRAND TECHNICAL EVENT</div>
+  <h2>CODE CLASH</h2>
+  <p>
+   Think Logically. Code Creatively. Solve Efficiently.<br>
+   Challenge your programming knowledge and showcase
+   your problem-solving skills.
+  </p>
+ </section>
 
-  <button type="submit">REGISTER NOW</button>
-</form>
+ <div class="content">
 
+  <section class="card">
+   <h3>About the Event</h3>
+
+   <p class="description">
+    Code Clash is an individual programming competition
+    designed to test coding knowledge, logical thinking
+    and problem-solving abilities.
+    Participants will face programming challenges and
+    demonstrate their technical skills.
+   </p>
+
+   <div class="info">
+    <b>Participation:</b> Individual<br>
+    <b>Registration:</b> Online<br>
+    <b>Event:</b> Programming Competition
+   </div>
+  </section>
+
+  <section class="card">
+   <h3>Individual Registration</h3>
+
+   <form id="codeClashForm">
+
+    <label>Full Name</label>
+    <input name="name" placeholder="Enter your full name" required>
+
+    <label>Registration Number</label>
+    <input name="regNo" placeholder="Enter registration number" required>
+
+    <label>Branch</label>
+    <input name="branch" placeholder="Enter your branch" required>
+
+    <label>Email ID</label>
+    <input name="email" type="email" placeholder="Enter email address" required>
+
+    <button type="submit">REGISTER NOW</button>
+   </form>
+
+   <div class="status" id="status">
+    <b>Registration Details Checked!</b><br>
+    Basic form validation successful.
+    Actual registration confirmation is pending because database connection is not configured.
+   </div>
+  </section>
+
+ </div>
 </div>
+
+<footer>
+ TECHNOVATE 2027 | CODE CLASH
+</footer>
 
 <script>
 document.getElementById("codeClashForm")
 .addEventListener("submit",function(e){
-  e.preventDefault();
+ e.preventDefault();
 
-  alert("Form validation successful! Backend connection pending.");
+ if(!this.reportValidity()) return;
+
+ document.getElementById("status").style.display="block";
 });
+
+for(let i=0;i<22;i++){
+ const particle=document.createElement("div");
+ particle.className="particle";
+ particle.style.left=Math.random()*100+"%";
+ particle.style.animationDuration=(5+Math.random()*8)+"s";
+ particle.style.animationDelay=Math.random()*8+"s";
+ document.body.appendChild(particle);
+}
 </script>
 
 </body>
