@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyber Security Puzzle | TECHNOVATE 2027</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#080d1c;color:white}
+header{padding:20px 7%;background:#101932;border-bottom:1px solid #26385e}
+header a{color:#80dfff;text-decoration:none;font-weight:bold}
+main{max-width:850px;margin:auto;padding:40px 20px}
+.hero{text-align:center;padding:35px 10px}
+.tag{color:#75dfff;letter-spacing:3px;font-size:12px}
+h1{font-size:clamp(34px,7vw,55px);margin:20px 0}
+h1 span{color:#80aaff}
+.hero p,.info{color:#b6c3df;line-height:1.8}
+.card{background:linear-gradient(145deg,#172442,#10182d);border:1px solid #344b79;border-radius:15px;padding:25px;margin:22px 0}
+h2{font-size:22px;margin-bottom:18px;color:#8cddff}
+ul{padding-left:22px;color:#c4cde0;line-height:2}
+label{display:block;margin:17px 0 8px;color:#dce8ff}
+input,select{width:100%;padding:14px;border-radius:8px;border:1px solid #3a4e75;background:#0b1326;color:white;font-size:15px}
+.member{margin-top:22px;padding:20px;border:1px solid #40527a;border-radius:12px;background:#0c152b}
+.member h3{color:#9ccfff;margin-bottom:12px}
+button{width:100%;padding:15px;border:0;border-radius:9px;background:linear-gradient(90deg,#287cff,#8658ff);color:white;font-size:16px;font-weight:bold;margin-top:22px}
+button:disabled{background:#424d65}
+.note{color:#9eaccb;font-size:13px;line-height:1.7;margin-top:14px}
+footer{text-align:center;color:#8997b8;padding:25px;border-top:1px solid #26385e}
+</style>
+</head>
+<body>
+<header><a href="index.html">← TECHNOVATE 2027</a></header>
+
+<main>
+<div class="hero">
+<div class="tag">EVENT 02 • TEAM EVENT</div>
+<h1>CYBER SECURITY <span>PUZZLE</span></h1>
+<p>Think smart. Identify threats. Solve security challenges.</p>
+</div>
+
+<div class="card">
+<h2>About the Event</h2>
+<p class="info">Cyber Security Puzzle is a team-based event where participants solve safe cybersecurity scenarios, identify phishing messages and complete logical security puzzles.</p>
+</div>
+
+<div class="card">
+<h2>Event Rules</h2>
+<ul>
+<li>Team participation is compulsory.</li>
+<li>Minimum 3 and maximum 4 members per team.</li>
+<li>Member 1 will be considered the Team Leader.</li>
+<li>All members must provide correct college details.</li>
+<li>Use only the materials and resources permitted by organizers.</li>
+<li>Follow the coordinators' instructions during the event.</li>
+<li>Unfair practices may lead to disqualification.</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>Team Registration</h2>
+<form id="teamForm">
+<label>Team Name</label>
+<input type="text" id="teamName" placeholder="Enter your team name" required>
+
+<label>Number of Team Members</label>
+<select id="memberCount" required>
+<option value="">Select members</option>
+<option value="3">3 Members</option>
+<option value="4">4 Members</option>
+</select>
+
+<div id="members"></div>
+
+<button type="submit">Submit Team Registration</button>
+<p class="note">Registration preview only. Backend connection is not yet configured. Details will not be saved online.</p>
+</form>
+</div>
+
+<div class="card">
+<h2>Competition Test</h2>
+<p class="info">Only registered teams will be eligible for the test. The test will become available when the administrator starts the competition.</p>
+<button disabled>TEST NOT STARTED</button>
+</div>
+</main>
+
+<footer>© 2027 TECHNOVATE | Cyber Security Puzzle</footer>
+
+<script>
+const countSelect=document.getElementById("memberCount");
+const members=document.getElementById("members");
+
+countSelect.addEventListener("change",function(){
+members.innerHTML="";
+const count=Number(this.value);
+
+for(let i=1;i<=count;i++){
+const block=document.createElement("div");
+block.className="member";
+block.innerHTML=`
+<h3>Member ${i} ${i===1?"(Team Leader)":""}</h3>
+<label>Full Name</label>
+<input type="text" name="name${i}" placeholder="Enter full name" required>
+
+<label>Registration Number</label>
+<input type="text" name="reg${i}" placeholder="Enter registration number" required>
+
+<label>Branch</label>
+<select name="branch${i}" required>
+<option value="">Select branch</option>
+<option>CSE</option>
+<option>IT</option>
+<option>ECE</option>
+<option>EEE</option>
+<option>Mechanical</option>
+<option>Civil</option>
+<option>Other</option>
+</select>
+
+<label>Email ID</label>
+<input type="email" name="email${i}" placeholder="Enter email address" required>
+`;
+members.appendChild(block);
+}
+});
+
+document.getElementById("teamForm").addEventListener("submit",function(e){
+e.preventDefault();
+if(!this.reportValidity())return;
+alert("Team registration form completed! Online registration will be enabled after backend setup.");
+});
+</script>
+</body>
+</html>
