@@ -250,11 +250,12 @@ import {
  signOut
 } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
 
+
 import {
  collection,
- getDocs
+ onSnapshot
 } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
-
+ 
 const events = [
  "Code Clash",
  "Cyber Security Puzzle",
@@ -269,37 +270,33 @@ const message = document.getElementById("message");
 const registrationList = document.getElementById("registrationList");
 const eventFilter = document.getElementById("eventFilter");
 
-onAuthStateChanged(auth, async (user) => {
+
+onAuthStateChanged(auth, (user) => {
 
  if(!user){
   window.location.href = "admin.html";
   return;
  }
 
- try{
-
-  const snapshot = await getDocs(
-   collection(db,"registrations")
-  );
+ onSnapshot(collection(db,"registrations"), (snapshot) => {
 
   allRegistrations = snapshot.docs.map(doc => ({
-   id:doc.id,
+   id: doc.id,
    ...doc.data()
   }));
 
   updateDashboard();
 
- }catch(error){
+ }, (error) => {
 
   console.error(error);
+  message.textContent = "Unable to load live registrations.";
 
-  message.textContent =
-   "Unable to load registrations. Check Admin permissions and Firestore Rules.";
-
- }
+ });
 
 });
 
+ 
 function updateDashboard(){
 
  document.getElementById("totalCount").textContent =
