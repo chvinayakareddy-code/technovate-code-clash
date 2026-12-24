@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard | TECHNOVATE 2027</title>
+
+<!-- Excel Library -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+ font-family:Arial,sans-serif;
+ background:#070d19;
+ color:white;
+ min-height:100vh;
+}
+
+header{
+ padding:22px 6%;
+ background:#101c30;
+ border-bottom:1px solid #245477;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:15px;
+ flex-wrap:wrap;
+}
+
+header h2{color:#42dfff}
+header p{color:#a9bed3;font-size:12px;margin-top:5px}
+
+.logout{
+ padding:11px 18px;
+ border:1px solid #ff647c;
+ border-radius:7px;
+ background:#351a29;
+ color:#ff9cac;
+ cursor:pointer;
+}
+
+main{
+ max-width:1200px;
+ margin:auto;
+ padding:30px 20px;
+}
+
+.welcome{
+ margin-bottom:25px;
+}
+
+.welcome h1{
+ font-size:30px;
+ margin-bottom:10px;
+}
+
+.welcome p{color:#9eb5ce}
+
+.stats{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+ gap:16px;
+ margin-bottom:28px;
+}
+
+.stat{
+ padding:22px;
+ border:1px solid #234969;
+ border-radius:12px;
+ background:linear-gradient(145deg,#142b43,#101827);
+}
+
+.stat p{color:#9db6d0;font-size:14px}
+.stat h2{font-size:30px;color:#42dfff;margin-top:12px}
+
+.panel{
+ background:#101a2a;
+ border:1px solid #244563;
+ border-radius:13px;
+ padding:22px;
+ margin-bottom:25px;
+}
+
+.panel h2{
+ color:#42dfff;
+ margin-bottom:18px;
+}
+
+.controls{
+ display:flex;
+ gap:12px;
+ flex-wrap:wrap;
+}
+
+select{
+ flex:1;
+ min-width:200px;
+ padding:13px;
+ background:#081321;
+ border:1px solid #31516c;
+ color:white;
+ border-radius:7px;
+}
+
+.download{
+ padding:13px 18px;
+ border:0;
+ border-radius:7px;
+ background:linear-gradient(90deg,#087eae,#12c9e8);
+ color:#061421;
+ font-weight:bold;
+ cursor:pointer;
+}
+
+.table-wrap{
+ overflow-x:auto;
+}
+
+table{
+ width:100%;
+ min-width:650px;
+ border-collapse:collapse;
+ margin-top:15px;
+}
+
+th,td{
+ padding:14px;
+ text-align:left;
+ border-bottom:1px solid #293d55;
+ font-size:13px;
+}
+
+th{
+ color:#42dfff;
+ background:#14263b;
+}
+
+td{color:#d2e1ef}
+
+#message{
+ margin-top:18px;
+ color:#9fdcff;
+ line-height:1.6;
+}
+
+footer{
+ text-align:center;
+ padding:25px;
+ color:#8299b1;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div>
+  <h2>TECHNOVATE 2027</h2>
+  <p>ADMINISTRATION PORTAL</p>
+ </div>
+
+ <button class="logout" id="logoutBtn">LOGOUT</button>
+</header>
+
+<main>
+
+<section class="welcome">
+ <h1>Admin Dashboard</h1>
+ <p>Manage event registrations and download student records.</p>
+</section>
+
+<section class="stats">
+
+ <div class="stat">
+  <p>Total Registrations</p>
+  <h2 id="totalCount">0</h2>
+ </div>
+
+ <div class="stat">
+  <p>Code Clash</p>
+  <h2 id="codeCount">0</h2>
+ </div>
+
+ <div class="stat">
+  <p>Team Events</p>
+  <h2 id="teamCount">0</h2>
+ </div>
+
+ <div class="stat">
+  <p>E-Sports</p>
+  <h2 id="esportsCount">0</h2>
+ </div>
+
+</section>
+
+<section class="panel">
+
+ <h2>Event Registrations</h2>
+
+ <div class="controls">
+
+  <select id="eventFilter">
+   <option value="All">All Events</option>
+   <option value="Code Clash">Code Clash</option>
+   <option value="Cyber Security Puzzle">Cyber Security Puzzle</option>
+   <option value="Create a Website Using AI">Create a Website Using AI</option>
+   <option value="Tech Debt">Tech Debt</option>
+   <option value="E-Sports">E-Sports</option>
+  </select>
+
+  <button class="download" id="downloadBtn">
+   DOWNLOAD EXCEL
+  </button>
+
+ </div>
+
+ <div id="message">Loading registrations...</div>
+
+ <div class="table-wrap">
+  <table>
+   <thead>
+    <tr>
+     <th>Event</th>
+     <th>Team / Student</th>
+     <th>Game</th>
+     <th>Members</th>
+     <th>Registration Details</th>
+    </tr>
+   </thead>
+   <tbody id="registrationList"></tbody>
+  </table>
+ </div>
+
+</section>
+
+</main>
+
+<footer>
+ © 2027 TECHNOVATE | Admin Portal
+</footer>
+
+<script type="module">
+
+import { auth, db } from "./firebase.js";
+
+import {
+ onAuthStateChanged,
+ signOut
+} from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
+
+import {
+ collection,
+ getDocs
+} from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
+
+const events = [
+ "Code Clash",
+ "Cyber Security Puzzle",
+ "Create a Website Using AI",
+ "Tech Debt",
+ "E-Sports"
+];
+
+let allRegistrations = [];
+
+const message = document.getElementById("message");
+const registrationList = document.getElementById("registrationList");
+const eventFilter = document.getElementById("eventFilter");
+
+onAuthStateChanged(auth, async (user) => {
+
+ if(!user){
+  window.location.href = "admin.html";
+  return;
+ }
+
+ try{
+
+  const snapshot = await getDocs(
+   collection(db,"registrations")
+  );
+
+  allRegistrations = snapshot.docs.map(doc => ({
+   id:doc.id,
+   ...doc.data()
+  }));
+
+  updateDashboard();
+
+ }catch(error){
+
+  console.error(error);
+
+  message.textContent =
+   "Unable to load registrations. Check Admin permissions and Firestore Rules.";
+
+ }
+
+});
+
+function updateDashboard(){
+
+ document.getElementById("totalCount").textContent =
+  allRegistrations.length;
+
+ document.getElementById("codeCount").textContent =
+  allRegistrations.filter(r => r.event === "Code Clash").length;
+
+ document.getElementById("teamCount").textContent =
+  allRegistrations.filter(r =>
+   events.includes(r.event) && r.event !== "Code Clash"
+  ).length;
+
+ document.getElementById("esportsCount").textContent =
+  allRegistrations.filter(r => r.event === "E-Sports").length;
+
+ showRegistrations();
+
+}
+
+function showRegistrations(){
+
+ registrationList.innerHTML = "";
+
+ const selected = eventFilter.value;
+
+ const filtered = allRegistrations.filter(r =>
+  selected === "All" || r.event === selected
+ );
+
+ if(filtered.length === 0){
+  message.textContent = "No registrations found for this event.";
+  return;
+ }
+
+ message.textContent =
+  "Showing " + filtered.length + " registration(s).";
+
+ filtered.forEach(record => {
+
+  const row = document.createElement("tr");
+
+  const details = document.createElement("td");
+
+  let members = [];
+
+  if(record.event === "Code Clash"){
+   members = [record];
+  }else if(Array.isArray(record.members)){
+   members = record.members;
+  }
+
+  details.textContent = members.map((m,i) =>
+   (i+1) + ". " + (m.name || "") +
+   " | " + (m.regNo || "") +
+   " | " + (m.branch || "") +
+   " | " + (m.email || "")
+  ).join("\n");
+
+  const values = [
+   record.event || "",
+   record.teamName || record.name || "",
+   record.game || "-",
+   members.length,
+   details.textContent || "-"
+  ];
+
+  values.forEach(value => {
+   const cell = document.createElement("td");
+   cell.textContent = value;
+   row.appendChild(cell);
+  });
+
+  registrationList.appendChild(row);
+
+ });
+
+}
+
+eventFilter.addEventListener("change",showRegistrations);
+
+document.getElementById("downloadBtn").addEventListener("click",()=>{
+
+ const selected = eventFilter.value;
+
+ const filtered = allRegistrations.filter(r =>
+  selected === "All" || r.event === selected
+ );
+
+ if(filtered.length === 0){
+  message.textContent = "No records available to download.";
+  return;
+ }
+
+ const rows = [];
+
+ filtered.forEach(record => {
+
+  const members = record.event === "Code Clash"
+   ? [record]
+   : (Array.isArray(record.members) ? record.members : []);
+
+  members.forEach(member => {
+
+   rows.push({
+    Event:record.event || "",
+    Team_Name:record.teamName || "",
+    Game:record.game || "",
+    Student_Name:member.name || "",
+    Registration_Number:member.regNo || "",
+    Branch:member.branch || "",
+    Email:member.email || "",
+    Team_Member_Count:members.length
+   });
+
+  });
+
+ });
+
+ const worksheet = XLSX.utils.json_to_sheet(rows);
+ const workbook = XLSX.utils.book_new();
+
+ XLSX.utils.book_append_sheet(
+  workbook,
+  worksheet,
+  "Registrations"
+ );
+
+ const filename = selected === "All"
+  ? "TECHNOVATE_All_Registrations.xlsx"
+  : selected.replace(/[^a-z0-9]/gi,"_") + ".xlsx";
+
+ XLSX.writeFile(workbook,filename);
+
+});
+
+document.getElementById("logoutBtn").addEventListener("click",async()=>{
+
+ await signOut(auth);
+ window.location.href = "admin.html";
+
+});
+
+</script>
+
+</body>
+</html>
