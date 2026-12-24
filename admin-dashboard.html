@@ -452,26 +452,50 @@ document.getElementById("downloadBtn").addEventListener("click",()=>{
 
  filtered.forEach(record => {
 
-  const members = record.event === "Code Clash"
+  const isCodeClash = record.event === "Code Clash";
+
+  const members = isCodeClash
    ? [record]
    : (Array.isArray(record.members) ? record.members : []);
 
-  members.forEach(member => {
+  const row = {
+   Event: record.event || "",
+   Team_Name: record.teamName || "",
+   Game: record.game || "",
+   Total_Members: members.length
+  };
 
-   rows.push({
-    Event:record.event || "",
-    Team_Name:record.teamName || "",
-    Game:record.game || "",
-    Student_Name:member.name || "",
-    Registration_Number:member.regNo || "",
-    Branch:member.branch || "",
-    Email:member.email || "",
-    Team_Member_Count:members.length
-   });
+  members.forEach((member,index) => {
+
+   const number = index + 1;
+
+   row["Member_" + number + "_Name"] = member.name || "";
+   row["Member_" + number + "_Registration"] = member.regNo || "";
+   row["Member_" + number + "_Branch"] = member.branch || "";
+   row["Member_" + number + "_Email"] = member.email || "";
 
   });
 
+  rows.push(row);
+
  });
+
+ const worksheet = XLSX.utils.json_to_sheet(rows);
+ const workbook = XLSX.utils.book_new();
+
+ XLSX.utils.book_append_sheet(
+  workbook,
+  worksheet,
+  "Registrations"
+ );
+
+ const filename = selected === "All"
+  ? "TECHNOVATE_All_Registrations.xlsx"
+  : selected.replace(/[^a-z0-9]/gi,"_") + ".xlsx";
+
+ XLSX.writeFile(workbook,filename);
+
+});
 
  const worksheet = XLSX.utils.json_to_sheet(rows);
  const workbook = XLSX.utils.book_new();
