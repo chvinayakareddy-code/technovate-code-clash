@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,140 +11,126 @@
 
 body{
   margin:0;
-  background:#050816;
-  color:white;
+  background:#030b20;
   font-family:Arial,sans-serif;
+  color:white;
 }
 
-.hero{
-  min-height:100vh;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:30px;
-  padding:45px 6%;
-  background:
-    radial-gradient(circle at 20% 30%,#102d61,#050816 65%);
-}
-
-.info{
-  flex:1;
-}
-
-.info h1{
-  font-size:clamp(42px,6vw,75px);
-  color:#00eaff;
-  margin:10px 0;
-  text-shadow:0 0 20px #007bff;
-}
-
-.info h2{
-  color:#a9caff;
-}
-
-.info p{
-  color:#c5d5f5;
-  line-height:1.7;
-  max-width:480px;
-}
-
-.art{
-  flex:1;
-  min-width:0;
-}
-
-.art img{
+.poster{
+  position:relative;
   width:100%;
-  display:block;
-  border-radius:15px;
+  max-width:1400px;
+  margin:auto;
+  aspect-ratio:1672 / 941;
+  background:url("code-clash-art.png") center/100% 100% no-repeat;
 }
 
 .registration{
-  flex:1;
-  max-width:420px;
-  padding:25px;
-  background:rgba(8,18,43,.96);
-  border:1px solid #00eaff;
-  border-radius:16px;
-  box-shadow:0 0 25px #006eff66;
+  position:absolute;
+  top:13%;
+  right:3.2%;
+  width:35%;
+  height:75%;
+  padding:5% 3% 2%;
+  border:2px solid #00dfff;
+  border-radius:20px;
+  background:rgba(3,15,39,.97);
+  box-shadow:0 0 18px #00bfff;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
 }
 
 .registration h2{
   text-align:center;
   color:#00eaff;
+  font-size:clamp(14px,2vw,27px);
+  margin:0 0 15px;
 }
 
 .registration input{
   width:100%;
-  padding:14px;
-  margin:9px 0;
-  background:#101d3b;
+  padding:12px;
+  margin:7px 0;
+  border:1px solid #078bd4;
+  border-radius:9px;
+  background:#071a37;
   color:white;
-  border:1px solid #087cba;
-  border-radius:7px;
+  font-size:clamp(11px,1.2vw,16px);
+  outline:none;
+}
+
+.registration input:focus{
+  border-color:#00eaff;
+  box-shadow:0 0 8px #00dfff;
 }
 
 .registration button{
   width:100%;
-  padding:14px;
+  padding:13px;
   margin-top:12px;
-  background:#00d9ff;
-  color:#041126;
   border:0;
-  border-radius:7px;
+  border-radius:9px;
+  background:#00dfff;
+  color:#031027;
+  font-size:clamp(12px,1.3vw,18px);
   font-weight:bold;
   cursor:pointer;
 }
 
-@media(max-width:800px){
-  .hero{
-    flex-direction:column;
-    padding:25px 16px;
+.registration button:hover{
+  background:#65efff;
+}
+
+@media(max-width:700px){
+  .poster{
+    aspect-ratio:auto;
+    min-height:850px;
+    background-size:auto 430px;
+    background-position:top center;
+    background-color:#030b20;
   }
-  .registration,.info,.art{
-    width:100%;
-    max-width:100%;
+
+  .registration{
+    top:450px;
+    left:5%;
+    right:auto;
+    width:90%;
+    height:auto;
+    min-height:350px;
+    padding:22px;
   }
+
+  .registration h2{font-size:22px}
+  .registration input{font-size:15px;padding:13px}
+  .registration button{font-size:16px}
 }
 </style>
 </head>
 
 <body>
 
-<main class="hero">
+<div class="poster">
 
-  <section class="info">
-    <h2>TECHNOVATE 2027</h2>
-    <h1>CODE CLASH</h1>
-    <h2>CODE • COMPETE • CONQUER</h2>
-    <p>
-      Challenge your programming skills.
-      Solve coding problems, think logically
-      and compete with other talented students.
-    </p>
-  </section>
+<form class="registration" id="codeClashForm">
+  <h2>Individual Registration</h2>
 
-  <section class="registration">
-    <h2>Individual Registration</h2>
+  <input name="name" placeholder="Full Name" required>
+  <input name="regNo" placeholder="Registration Number" required>
+  <input name="branch" placeholder="Branch" required>
+  <input name="email" type="email" placeholder="Email ID" required>
 
-    <form id="registrationForm">
-      <input name="name" placeholder="Full Name" required>
-      <input name="regNo" placeholder="Registration Number" required>
-      <input name="branch" placeholder="Branch" required>
-      <input name="email" type="email" placeholder="Email ID" required>
-      <button type="submit">REGISTER NOW</button>
-    </form>
-  </section>
+  <button type="submit">REGISTER NOW</button>
+</form>
 
-</main>
+</div>
 
 <script>
-document.getElementById("registrationForm")
+document.getElementById("codeClashForm")
 .addEventListener("submit",function(e){
   e.preventDefault();
 
-  alert("Form validation successful! Backend connection is pending.");
-  this.reset();
+  alert("Form validation successful! Backend connection pending.");
 });
 </script>
 
