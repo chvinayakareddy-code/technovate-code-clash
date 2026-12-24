@@ -318,25 +318,61 @@ footer{
  TECHNOVATE 2027 | CODE CLASH
 </footer>
 
-<script>
-document.getElementById("codeClashForm")
-.addEventListener("submit",function(e){
- e.preventDefault();
+<script type="module">
+import { db } from "./firebase.js";
+import {
+  collection,
+  addDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
 
- if(!this.reportValidity()) return;
+const form = document.getElementById("codeClashForm");
+const status = document.getElementById("status");
 
- document.getElementById("status").style.display="block";
+form.addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  if (!form.reportValidity()) return;
+
+  const button = form.querySelector('button[type="submit"]');
+  button.disabled = true;
+  button.textContent = "SUBMITTING...";
+
+  const data = {
+    name: form.elements["name"].value.trim(),
+    regNo: form.elements["regNo"].value.trim(),
+    branch: form.elements["branch"].value.trim(),
+    email: form.elements["email"].value.trim(),
+    event: "Code Clash",
+    createdAt: serverTimestamp()
+  };
+
+  try {
+    await addDoc(collection(db, "registrations"), data);
+
+    status.textContent = "Registration successful!";
+    status.style.display = "block";
+    form.reset();
+  } catch (error) {
+    console.error(error);
+    status.textContent = "Registration failed. Please try again.";
+    status.style.display = "block";
+  } finally {
+    button.disabled = false;
+    button.textContent = "REGISTER NOW";
+  }
 });
 
-for(let i=0;i<22;i++){
- const particle=document.createElement("div");
- particle.className="particle";
- particle.style.left=Math.random()*100+"%";
- particle.style.animationDuration=(5+Math.random()*8)+"s";
- particle.style.animationDelay=Math.random()*8+"s";
- document.body.appendChild(particle);
+for (let i = 0; i < 22; i++) {
+  const particle = document.createElement("div");
+  particle.className = "particle";
+  particle.style.left = Math.random() * 100 + "%";
+  particle.style.animationDuration = (5 + Math.random() * 8) + "s";
+  particle.style.animationDelay = Math.random() * 8 + "s";
+  document.body.appendChild(particle);
 }
 </script>
+
 
 </body>
 </html>
