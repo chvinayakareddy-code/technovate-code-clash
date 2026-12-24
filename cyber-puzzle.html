@@ -1,80 +1,146 @@
 
+  
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cyber Security Puzzle | TECHNOVATE 2027</title>
+
 <style>
 *{box-sizing:border-box}
+
 body{
  margin:0;
  font-family:Arial,sans-serif;
  background:linear-gradient(135deg,#080f20,#172033,#26364d);
  color:#e8edf5;
 }
+
 header{
  text-align:center;
- padding:35px 15px;
+ padding:38px 15px;
  background:#101a2d;
  border-bottom:2px solid #a9c7ff;
 }
+
 header h1{
  color:#a9c7ff;
- font-size:30px;
+ font-size:32px;
  letter-spacing:2px;
 }
-header h2{color:#f0f3f8}
-header p{color:#b8c6dd}
-.container{max-width:700px;width:90%;margin:30px auto}
+
+header h2{font-size:25px;color:#fff}
+header p{font-size:17px;color:#b8c6dd}
+
+.container{
+ max-width:760px;
+ width:92%;
+ margin:30px auto;
+}
+
 .card{
  background:#17243a;
  border:1px solid #8297b5;
  border-radius:14px;
- padding:24px;
- margin-bottom:22px;
+ padding:28px;
+ margin-bottom:24px;
  box-shadow:0 5px 20px #0005;
 }
-h3{color:#a9c7ff}
+
+h3{
+ color:#a9c7ff;
+ font-size:23px;
+}
+
+.description{
+ font-size:18px;
+ line-height:1.8;
+ color:#e0e8f4;
+}
+
+.event-info{
+ font-size:17px;
+ line-height:1.9;
+}
+
 label{
  display:block;
- margin-top:15px;
+ margin-top:17px;
+ font-size:16px;
  font-weight:bold;
  color:#dbe5f3;
 }
+
 input,select{
  width:100%;
- padding:13px;
- margin-top:7px;
+ padding:14px;
+ margin-top:8px;
  border:1px solid #7186a5;
  border-radius:7px;
  background:#0d192c;
  color:white;
+ font-size:16px;
 }
+
 input:focus,select:focus{
  outline:none;
  border-color:#a9c7ff;
 }
+
 .member{
  border-top:1px solid #7186a5;
- margin-top:20px;
- padding-top:10px;
+ margin-top:24px;
+ padding-top:12px;
 }
+
 button{
  width:100%;
- padding:14px;
- margin-top:24px;
+ padding:15px;
+ margin-top:25px;
  border:0;
  border-radius:7px;
  background:linear-gradient(90deg,#7186a5,#b8c6dd);
  color:#101a2d;
  font-weight:bold;
- font-size:16px;
- cursor:pointer;
+ font-size:17px;
+}
+
+.status{
+ display:none;
+ margin-top:18px;
+ padding:16px;
+ border:1px solid #a9c7ff;
+ border-radius:8px;
+ color:#dbeafe;
+ line-height:1.6;
+}
+
+.locked{
+ text-align:center;
+ background:#101a2d;
+ border:1px solid #a9c7ff;
+}
+
+.locked h2{color:#a9c7ff;font-size:25px}
+.locked p{font-size:17px;line-height:1.7}
+
+.locked button{
+ background:#526078;
+ color:white;
+ cursor:not-allowed;
+}
+
+footer{
+ text-align:center;
+ padding:22px;
+ color:#b8c6dd;
 }
 </style>
 </head>
+
 <body>
+
 <header>
  <h1>TECHNOVATE 2027</h1>
  <h2>CYBER SECURITY PUZZLE</h2>
@@ -82,17 +148,29 @@ button{
 </header>
 
 <div class="container">
+
  <div class="card">
   <h3>About the Event</h3>
-  <p>Challenge your logical thinking and cybersecurity awareness through exciting puzzles and security scenarios.</p>
-  <p><b>Team Size:</b> 3–4 Members</p>
+  <p class="description">
+   Enter the world of cybersecurity challenges!
+   Test your logical thinking, security awareness
+   and problem-solving skills through interesting
+   puzzles and safe cybersecurity scenarios.
+  </p>
+  <div class="event-info">
+   <b>Team Size:</b> 3–4 Members<br>
+   <b>Participation:</b> Team Based<br>
+   <b>Registration:</b> Online
+  </div>
  </div>
 
  <div class="card">
   <h3>Team Registration</h3>
+
   <form id="teamForm">
+
    <label>Team Name</label>
-   <input name="teamName" required>
+   <input type="text" name="teamName" required>
 
    <label>Number of Members</label>
    <select id="memberCount" required>
@@ -102,10 +180,33 @@ button{
    </select>
 
    <div id="members"></div>
+
    <button type="submit">SUBMIT REGISTRATION</button>
+
   </form>
+
+  <div class="status" id="status">
+   <h3>Registration Details Checked!</h3>
+   Your form passed the basic validation.
+   Actual registration confirmation is pending because database connection is not yet configured.
+  </div>
  </div>
+
+ <div class="card locked">
+  <h2>🔒 TEST IS LOCKED</h2>
+  <p>
+   Complete your team registration first.
+   The test will become available only after
+   the Admin officially starts it.
+  </p>
+  <button type="button" disabled>TEST NOT STARTED</button>
+ </div>
+
 </div>
+
+<footer>
+ TECHNOVATE 2027 | All Rights Reserved
+</footer>
 
 <script>
 const count=document.getElementById("memberCount");
@@ -113,35 +214,37 @@ const members=document.getElementById("members");
 
 count.addEventListener("change",function(){
  members.innerHTML="";
- for(let i=1;i<=Number(count.value);i++){
+
+ const total=Number(count.value);
+
+ for(let i=1;i<=total;i++){
   members.innerHTML+=`
    <div class="member">
     <h3>Member ${i} ${i===1?"(Team Leader)":""}</h3>
+
     <label>Full Name</label>
-    <input name="name${i}" required>
+    <input type="text" name="name${i}" required>
+
     <label>Registration Number</label>
-    <input name="reg${i}" required>
+    <input type="text" name="reg${i}" required>
+
     <label>Branch</label>
-    <input name="branch${i}" required>
+    <input type="text" name="branch${i}" required>
+
     <label>Email ID</label>
     <input type="email" name="email${i}" required>
-    <div class="card" style="text-align:center">
-  <h3>🔒 TEST IS LOCKED</h3>
-  <p>The test will start when the Admin unlocks it.</p>
-  <button type="button" disabled
-    style="background:#718096;color:white;cursor:not-allowed">
-    START TEST
-  </button>
-</div>
    </div>`;
  }
 });
 
 document.getElementById("teamForm").addEventListener("submit",function(e){
  e.preventDefault();
- alert("Form checked successfully! Registration storage is not connected yet.");
+
+ if(!this.reportValidity()) return;
+
+ document.getElementById("status").style.display="block";
 });
 </script>
+
 </body>
 </html>
-
