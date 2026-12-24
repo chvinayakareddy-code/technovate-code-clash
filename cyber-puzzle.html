@@ -141,22 +141,38 @@ const members=document.getElementById("members");
 
 count.addEventListener("change",function(){
   members.innerHTML="";
-  for(let i=1;i<=Number(this.value);i++){
-    const block=document.createElement("div");
-    block.className="member";
-    block.innerHTML=`
-      <h3>Member ${i} ${i===1?"(Team Leader)":""}</h3>
+  count.addEventListener("change", function () {
+  members.innerHTML = "";
+
+  const total = parseInt(count.value, 10);
+
+  if (total !== 3 && total !== 4) return;
+
+  for (let i = 1; i <= total; i++) {
+    const block = document.createElement("div");
+    block.className = "member";
+
+    const leader = i === 1 ? " (Team Leader)" : "";
+
+    block.innerHTML = `
+      <h3>Member ${i}${leader}</h3>
+
       <label>Full Name</label>
       <input name="name${i}" placeholder="Full Name" required>
+
       <label>Registration Number</label>
       <input name="reg${i}" placeholder="Registration Number" required>
+
       <label>Branch</label>
       <input name="branch${i}" placeholder="Branch" required>
+
       <label>Email ID</label>
       <input name="email${i}" type="email" placeholder="Email ID" required>
     `;
+
     members.appendChild(block);
   }
+});
 });
 
 document.getElementById("teamForm").addEventListener("submit",function(e){
