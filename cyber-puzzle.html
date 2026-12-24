@@ -4,129 +4,140 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cyber Security Puzzle | TECHNOVATE 2027</title>
+
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;background:#080d1c;color:white}
-header{padding:20px 7%;background:#101932;border-bottom:1px solid #26385e}
-header a{color:#80dfff;text-decoration:none;font-weight:bold}
-main{max-width:850px;margin:auto;padding:40px 20px}
-.hero{text-align:center;padding:35px 10px}
-.tag{color:#75dfff;letter-spacing:3px;font-size:12px}
-h1{font-size:clamp(34px,7vw,55px);margin:20px 0}
-h1 span{color:#80aaff}
-.hero p,.info{color:#b6c3df;line-height:1.8}
-.card{background:linear-gradient(145deg,#172442,#10182d);border:1px solid #344b79;border-radius:15px;padding:25px;margin:22px 0}
-h2{font-size:22px;margin-bottom:18px;color:#8cddff}
-ul{padding-left:22px;color:#c4cde0;line-height:2}
-label{display:block;margin:17px 0 8px;color:#dce8ff}
-input,select{width:100%;padding:14px;border-radius:8px;border:1px solid #3a4e75;background:#0b1326;color:white;font-size:15px}
-.member{margin-top:22px;padding:20px;border:1px solid #40527a;border-radius:12px;background:#0c152b}
-.member h3{color:#9ccfff;margin-bottom:12px}
-button{width:100%;padding:15px;border:0;border-radius:9px;background:linear-gradient(90deg,#287cff,#8658ff);color:white;font-size:16px;font-weight:bold;margin-top:22px}
-button:disabled{background:#424d65}
-.note{color:#9eaccb;font-size:13px;line-height:1.7;margin-top:14px}
-footer{text-align:center;color:#8997b8;padding:25px;border-top:1px solid #26385e}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  color:white;
+  background:#07051b;
+}
+.hero{
+  min-height:270px;
+  padding:55px 20px 35px;
+  text-align:center;
+  background:
+    radial-gradient(circle at 20% 30%,#5224a5 0,transparent 35%),
+    radial-gradient(circle at 80% 20%,#075a91 0,transparent 35%),
+    linear-gradient(135deg,#08051d,#111039,#061c36);
+  border-bottom:1px solid #7b4cff;
+}
+.tag{color:#62f5ff;letter-spacing:4px;font-size:12px}
+h1{
+  margin:18px 0 10px;
+  font-size:clamp(32px,7vw,60px);
+  color:#d9c6ff;
+  text-shadow:0 0 20px #8a45ff;
+}
+.hero p{color:#c7c5e7}
+main{
+  max-width:850px;
+  margin:30px auto;
+  padding:20px;
+}
+.panel{
+  background:linear-gradient(145deg,#151337,#091d37);
+  border:1px solid #7654d8;
+  border-radius:18px;
+  padding:25px;
+  box-shadow:0 0 25px #5124a533;
+}
+h2{color:#65eaff;text-align:center}
+label{display:block;margin:16px 0 7px;color:#d8d5ff}
+input,select{
+  width:100%;
+  padding:13px;
+  border:1px solid #554c9c;
+  border-radius:9px;
+  background:#090d27;
+  color:white;
+  font-size:15px;
+}
+.member{
+  margin-top:18px;
+  padding:15px;
+  border:1px solid #344d83;
+  border-radius:12px;
+  background:#0a1530;
+}
+.member h3{color:#bba3ff;margin-top:0}
+button{
+  width:100%;
+  margin-top:22px;
+  padding:15px;
+  border:0;
+  border-radius:10px;
+  color:#080b24;
+  background:linear-gradient(90deg,#5df5ff,#b18aff);
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.note{text-align:center;color:#aaa9c9;font-size:13px}
 </style>
 </head>
+
 <body>
-<header><a href="index.html">← TECHNOVATE 2027</a></header>
+<header class="hero">
+  <div class="tag">TECHNOVATE 2027 PRESENTS</div>
+  <h1>CYBER SECURITY PUZZLE</h1>
+  <p>Think Smart. Detect the Clue. Solve the Mystery.</p>
+</header>
 
 <main>
-<div class="hero">
-<div class="tag">EVENT 02 • TEAM EVENT</div>
-<h1>CYBER SECURITY <span>PUZZLE</span></h1>
-<p>Think smart. Identify threats. Solve security challenges.</p>
-</div>
+<section class="panel">
+  <h2>Team Registration</h2>
+  <p class="note">Register your team with 3 or 4 members.</p>
 
-<div class="card">
-<h2>About the Event</h2>
-<p class="info">Cyber Security Puzzle is a team-based event where participants solve safe cybersecurity scenarios, identify phishing messages and complete logical security puzzles.</p>
-</div>
+  <form id="teamForm">
+    <label>Team Name</label>
+    <input name="teamName" placeholder="Enter Team Name" required>
 
-<div class="card">
-<h2>Event Rules</h2>
-<ul>
-<li>Team participation is compulsory.</li>
-<li>Minimum 3 and maximum 4 members per team.</li>
-<li>Member 1 will be considered the Team Leader.</li>
-<li>All members must provide correct college details.</li>
-<li>Use only the materials and resources permitted by organizers.</li>
-<li>Follow the coordinators' instructions during the event.</li>
-<li>Unfair practices may lead to disqualification.</li>
-</ul>
-</div>
+    <label>Number of Members</label>
+    <select id="memberCount" required>
+      <option value="">Select Members</option>
+      <option value="3">3 Members</option>
+      <option value="4">4 Members</option>
+    </select>
 
-<div class="card">
-<h2>Team Registration</h2>
-<form id="teamForm">
-<label>Team Name</label>
-<input type="text" id="teamName" placeholder="Enter your team name" required>
+    <div id="members"></div>
 
-<label>Number of Team Members</label>
-<select id="memberCount" required>
-<option value="">Select members</option>
-<option value="3">3 Members</option>
-<option value="4">4 Members</option>
-</select>
-
-<div id="members"></div>
-
-<button type="submit">Submit Team Registration</button>
-<p class="note">Registration preview only. Backend connection is not yet configured. Details will not be saved online.</p>
-</form>
-</div>
-
-<div class="card">
-<h2>Competition Test</h2>
-<p class="info">Only registered teams will be eligible for the test. The test will become available when the administrator starts the competition.</p>
-<button disabled>TEST NOT STARTED</button>
-</div>
+    <button type="submit">REGISTER TEAM</button>
+  </form>
+  <p class="note">Registration preview only. Backend connection is pending.</p>
+</section>
 </main>
 
-<footer>© 2027 TECHNOVATE | Cyber Security Puzzle</footer>
-
 <script>
-const countSelect=document.getElementById("memberCount");
+const count=document.getElementById("memberCount");
 const members=document.getElementById("members");
 
-countSelect.addEventListener("change",function(){
-members.innerHTML="";
-const count=Number(this.value);
+count.addEventListener("change",function(){
+  members.innerHTML="";
+  const total=Number(this.value);
 
-for(let i=1;i<=count;i++){
-const block=document.createElement("div");
-block.className="member";
-block.innerHTML=`
-<h3>Member ${i} ${i===1?"(Team Leader)":""}</h3>
-<label>Full Name</label>
-<input type="text" name="name${i}" placeholder="Enter full name" required>
-
-<label>Registration Number</label>
-<input type="text" name="reg${i}" placeholder="Enter registration number" required>
-
-<label>Branch</label>
-<select name="branch${i}" required>
-<option value="">Select branch</option>
-<option>CSE</option>
-<option>IT</option>
-<option>ECE</option>
-<option>EEE</option>
-<option>Mechanical</option>
-<option>Civil</option>
-<option>Other</option>
-</select>
-
-<label>Email ID</label>
-<input type="email" name="email${i}" placeholder="Enter email address" required>
-`;
-members.appendChild(block);
-}
+  for(let i=1;i<=total;i++){
+    const block=document.createElement("div");
+    block.className="member";
+    block.innerHTML=`
+      <h3>Member ${i} ${i===1?"(Team Leader)":""}</h3>
+      <label>Full Name</label>
+      <input name="member${i}Name" placeholder="Full Name" required>
+      <label>Registration Number</label>
+      <input name="member${i}Reg" placeholder="Registration Number" required>
+      <label>Branch</label>
+      <input name="member${i}Branch" placeholder="Branch" required>
+      <label>Email ID</label>
+      <input name="member${i}Email" type="email" placeholder="Email ID" required>
+    `;
+    members.appendChild(block);
+  }
 });
 
 document.getElementById("teamForm").addEventListener("submit",function(e){
-e.preventDefault();
-if(!this.reportValidity())return;
-alert("Team registration form completed! Online registration will be enabled after backend setup.");
+  e.preventDefault();
+  alert("Form validation successful! Backend connection is pending.");
 });
 </script>
 </body>
