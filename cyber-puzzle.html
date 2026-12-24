@@ -208,43 +208,101 @@ footer{
  TECHNOVATE 2027 | All Rights Reserved
 </footer>
 
-<script>
-const count=document.getElementById("memberCount");
-const members=document.getElementById("members");
+<script type="module">
+import { db } from "./firebase.js";
 
-count.addEventListener("change",function(){
- members.innerHTML="";
+import {
+  collection,
+  addDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
 
- const total=Number(count.value);
+const count = document.getElementById("memberCount");
+const members = document.getElementById("members");
+const form = document.getElementById("teamForm");
+const status = document.getElementById("status");
 
- for(let i=1;i<=total;i++){
-  members.innerHTML+=`
-   <div class="member">
-    <h3>Member ${i} ${i===1?"(Team Leader)":""}</h3>
+count.addEventListener("change", function () {
+  members.innerHTML = "";
 
-    <label>Full Name</label>
-    <input type="text" name="name${i}" required>
+  const total = Number(count.value);
 
-    <label>Registration Number</label>
-    <input type="text" name="reg${i}" required>
+  if (total !== 3 && total !== 4) return;
 
-    <label>Branch</label>
-    <input type="text" name="branch${i}" required>
+  for (let i = 1; i <= total; i++) {
+    members.innerHTML += `
+      <div class="member">
+        <h3>Member ${i} ${i === 1 ? "(Team Leader)" : ""}</h3>
 
-    <label>Email ID</label>
-    <input type="email" name="email${i}" required>
-   </div>`;
- }
+        <label>Full Name</label>
+        <input type="text" name="name${i}" required>
+
+        <label>Registration Number</label>
+        <input type="text" name="reg${i}" required>
+
+        <label>Branch</label>
+        <input type="text" name="branch${i}" required>
+
+        <label>Email ID</label>
+        <input type="email" name="email${i}" required>
+      </div>
+    `;
+  }
 });
 
-document.getElementById("teamForm").addEventListener("submit",function(e){
- e.preventDefault();
+form.addEventListener("submit", async function (e) {
+  e.preventDefault();
 
- if(!this.reportValidity()) return;
+  if (!form.reportValidity()) return;
 
- document.getElementById("status").style.display="block";
+  const total = Number(count.value);
+
+  if (total !== 3 && total !== 4) {
+    alert("Select 3 or 4 members.");
+    return;
+  }
+
+  const button = form.querySelector('button[type="submit"]');
+
+  button.disabled = true;
+  button.textContent = "SUBMITTING...";
+
+  const teamMembers = [];
+
+  for (let i = 1; i <= total; i++) {
+    teamMembers.push({
+      name: form.elements["name" + i].value.trim(),
+      regNo: form.elements["reg" + i].value.trim(),
+      branch: form.elements["branch" + i].value.trim(),
+      email: form.elements["email" + i].value.trim()
+    });
+  }
+
+  try {
+    await addDoc(collection(db, "registrations"), {
+      teamName: form.elements["teamName"].value.trim(),
+      members: teamMembers,
+      event: "Cyber Security Puzzle",
+      createdAt: serverTimestamp()
+    });
+
+    status.textContent = "Team Registration Successful!";
+    status.style.display = "block";
+
+    form.reset();
+    members.innerHTML = "";
+
+  } catch (error) {
+    console.error(error);
+    status.textContent = "Registration failed. Please try again.";
+    status.style.display = "block";
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "SUBMIT REGISTRATION";
+  }
 });
 </script>
-
+  
 </body>
 </html>
