@@ -6,207 +6,132 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TECHNOVATE 2027</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#080b18;color:#fff;font-family:Arial,sans-serif}
-header{padding:20px 7%;display:flex;justify-content:space-between;align-items:center;background:#10152a;border-bottom:1px solid #28365c}
-.logo{font-size:23px;font-weight:bold;color:#70b7ff}
-nav a{color:white;text-decoration:none;margin-left:15px}
-.hero{text-align:center;padding:100px 15px;background:radial-gradient(circle at top,#303b82,#11152c 65%,#080b18)}
-.hero h1{font-size:clamp(30px,6vw,55px);line-height:1.2}
-.hero h1 span{color:#76aaff}
-.hero p{color:#c1c9e6;font-size:17px}
-button{background:linear-gradient(90deg,#347df5,#8b54ed);color:white;border:0;border-radius:8px;padding:13px 20px;font-weight:bold;cursor:pointer}
-button:hover{opacity:.85}
-section{padding:45px 7%}
-h2{text-align:center;font-size:30px}
-.subtitle{text-align:center;color:#aab5d1}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px;margin-top:30px}
-.card{background:linear-gradient(145deg,#171f3b,#101528);border:1px solid #35436c;border-radius:15px;padding:23px;transition:.2s}
-.card:hover{transform:translateY(-5px);border-color:#7b8cff}
-.card h3{color:#82b8ff}
-.card p{color:#bac4df;line-height:1.6}
-#details{display:none}
-#details h2{color:#85b8ff}
-form{max-width:650px;margin:25px auto;background:#141b32;padding:22px;border:1px solid #35436c;border-radius:15px}
-input,select{width:100%;padding:13px;margin:8px 0 16px;border-radius:8px;border:1px solid #455579;background:#090f20;color:white}
-label{font-size:14px;color:#dce5ff}
-.member{border:1px solid #465783;border-radius:12px;padding:15px;margin:18px 0}
-.member h3{color:#8dbaff}
-.back{background:#414c68}
-.note{color:#aebbd8;font-size:13px;line-height:1.6}
-footer{text-align:center;padding:25px;color:#9ca9c9;border-top:1px solid #293456}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:Arial,sans-serif;
+  background:#070b19;color:white;
+}
+header{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:22px 7%;border-bottom:1px solid #202b49;
+  background:#0a1022;
+}
+.logo{font-size:23px;font-weight:800;color:#72d8ff}
+.logo span{color:#a78bfa}
+nav a{color:#dce6ff;text-decoration:none;margin-left:22px;font-size:14px}
+.hero{
+  min-height:490px;padding:110px 7% 90px;text-align:center;
+  background:radial-gradient(ellipse at 50% 20%,#243b78 0%,#101a3b 40%,#070b19 78%);
+}
+.tag{
+  display:inline-block;padding:9px 18px;border:1px solid #527aff;
+  border-radius:30px;color:#9bdfff;font-size:12px;letter-spacing:2px;
+}
+h1{font-size:clamp(38px,7vw,76px);margin:28px 0 18px;line-height:1.08}
+h1 span{
+  background:linear-gradient(90deg,#56d9ff,#a78bfa);
+  -webkit-background-clip:text;color:transparent;
+}
+.hero p{color:#b9c5e2;font-size:17px;line-height:1.7}
+.btn{
+  display:inline-block;margin-top:30px;padding:15px 30px;
+  border-radius:9px;background:linear-gradient(90deg,#287cff,#8558ff);
+  color:white;text-decoration:none;font-weight:bold;
+  box-shadow:0 0 25px #416cff55;
+}
+section{padding:65px 7%}
+.section-title{text-align:center;font-size:34px;margin-bottom:12px}
+.sub{text-align:center;color:#9eaccb;margin-bottom:38px}
+.events{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:22px;
+}
+.card{
+  background:linear-gradient(145deg,#141e39,#0d1429);
+  border:1px solid #283b66;border-radius:16px;padding:26px;
+  min-height:210px;transition:.3s;
+}
+.card:hover{
+  transform:translateY(-7px);border-color:#69caff;
+  box-shadow:0 10px 35px #356bff30;
+}
+.number{color:#72d8ff;font-size:13px;letter-spacing:2px}
+.card h3{font-size:21px;margin:18px 0 12px}
+.card p{color:#aab8d6;line-height:1.6;font-size:14px}
+.card a{
+  display:inline-block;margin-top:20px;color:#83dfff;
+  text-decoration:none;font-weight:bold;
+}
+footer{
+  text-align:center;padding:28px;color:#8997b8;
+  border-top:1px solid #202b49;font-size:13px;
+}
+@media(max-width:600px){
+  header{padding:18px 5%}
+  nav a{margin-left:10px;font-size:12px}
+  .hero{padding:90px 6%}
+  section{padding:50px 6%}
+}
 </style>
 </head>
 <body>
-
 <header>
-<div class="logo">TECHNOVATE 2027</div>
-<nav>
-<a href="#" onclick="home()">Home</a>
-<a href="#events" onclick="home()">Events</a>
-</nav>
+  <div class="logo">TECH<span>NOVATE</span></div>
+  <nav><a href="#home">Home</a><a href="#events">Events</a></nav>
 </header>
 
-<div id="homePage">
-<div class="hero">
-<h1>WELCOME TO<br><span>TECHNICAL COMPETITION 2027</span></h1>
-<p>Innovate • Compete • Learn • Lead</p>
-<button onclick="document.getElementById('events').scrollIntoView()">Explore Events</button>
-</div>
+<main>
+<section class="hero" id="home">
+  <div class="tag">INNOVATE • COMPETE • CREATE</div>
+  <h1>WELCOME TO<br><span>TECHNICAL COMPETITION 2027</span></h1>
+  <p>Explore technology, challenge your skills and showcase your innovation.<br>
+  Your journey starts here.</p>
+  <a class="btn" href="#events">EXPLORE EVENTS ↓</a>
+</section>
 
 <section id="events">
-<h2>Explore Events</h2>
-<p class="subtitle">Discover your challenge. Showcase your talent.</p>
-<div class="cards" id="eventCards"></div>
+  <h2 class="section-title">Explore Events</h2>
+  <p class="sub">Choose your challenge. Show your talent.</p>
+
+  <div class="events">
+    <article class="card">
+      <div class="number">01 / CODING</div>
+      <h3>Code Clash</h3>
+      <p>Test your programming logic and problem-solving skills.</p>
+      <a href="code-clash.html">Explore Event →</a>
+    </article>
+
+    <article class="card">
+      <div class="number">02 / CYBER SECURITY</div>
+      <h3>Cyber Security Puzzle</h3>
+      <p>Identify phishing attempts and solve safe cybersecurity puzzles.</p>
+      <a href="cyber-puzzle.html">Explore Event →</a>
+    </article>
+
+    <article class="card">
+      <div class="number">03 / ARTIFICIAL INTELLIGENCE</div>
+      <h3>AI Website Challenge</h3>
+      <p>Use AI tools creatively to design and present a website.</p>
+      <a href="ai-website.html">Explore Event →</a>
+    </article>
+
+    <article class="card">
+      <div class="number">04 / TECHNOLOGY</div>
+      <h3>Tech Debt</h3>
+      <p>Explore technical challenges and present smart solutions.</p>
+      <a href="tech-debt.html">Explore Event →</a>
+    </article>
+
+    <article class="card">
+      <div class="number">05 / E-SPORTS</div>
+      <h3>E-Sports</h3>
+      <p>Bring your team together for a competitive gaming event.</p>
+      <a href="esports.html">Explore Event →</a>
+    </article>
+  </div>
 </section>
-</div>
+</main>
 
-<section id="details">
-<button class="back" onclick="home()">← Back to Events</button>
-<h2 id="eventTitle"></h2>
-<p class="subtitle" id="eventDesc"></p>
-<div class="card">
-<h3>Event Instructions</h3>
-<ul id="eventRules"></ul>
-<p id="mode"></p>
-</div>
-
-<h2>Registration Form</h2>
-<form id="regForm">
-<div id="fields"></div>
-<button type="submit">Submit Registration</button>
-<p class="note">Demo form only. Your details are not stored yet. Database connection will be added separately.</p>
-</form>
-</section>
-
-<footer>© 2027 TECHNOVATE | All Rights Reserved</footer>
-
-<script>
-const events=[
-{
-name:"Code Clash",
-mode:"Individual Registration",
-desc:"Show your programming skills through coding challenges.",
-rules:["Individual participation only.","Follow the competition instructions.","Wait for the admin to start the test."],
-type:"individual"
-},
-{
-name:"Cyber Security Puzzle",
-mode:"Team Registration - 4 Members",
-desc:"Solve safe cybersecurity scenarios, phishing-identification tasks and logical puzzles.",
-rules:["Exactly 4 members per team.","Identify suspicious messages and security risks.","Follow the coordinator's instructions."],
-type:"team"
-},
-{
-name:"Create a Website Using AI",
-mode:"Team Registration - 4 Members",
-desc:"Build a creative website using AI tools and present your idea.",
-rules:["Exactly 4 members per team.","Create a website based on the given theme.","Explain your design and idea."],
-type:"team"
-},
-{
-name:"Tech Debt",
-mode:"Team Registration - 4 Members",
-desc:"Identify technical debt in a sample project and suggest improvements.",
-rules:["Exactly 4 members per team.","Analyze the given project scenario.","Present practical improvements."],
-type:"team"
-},
-{
-name:"E-Sports",
-mode:"Team Registration - 4 Members",
-desc:"Choose your game and register your four-member team.",
-rules:["Exactly 4 members per team.","Select one game.","Follow the official event rules."],
-type:"esports"
-}
-];
-
-events.forEach((e,i)=>{
-document.getElementById("eventCards").innerHTML+=`
-<div class="card">
-<h3>${e.name}</h3>
-<p>${e.desc}</p>
-<p>${e.mode}</p>
-<button onclick="openEvent(${i})">Explore Event →</button>
-</div>`;
-});
-
-function memberFields(n){
-let html="";
-for(let i=1;i<=n;i++){
-html+=`
-<div class="member">
-<h3>Member ${i} ${i===1?"(Team Leader)":""}</h3>
-<label>Full Name</label>
-<input name="name${i}" required placeholder="Enter full name">
-<label>Registration Number</label>
-<input name="reg${i}" required placeholder="Enter registration number">
-<label>Branch</label>
-<input name="branch${i}" required placeholder="Enter branch">
-<label>Email ID</label>
-<input name="email${i}" type="email" required placeholder="Enter email address">
-</div>`;
-}
-return html;
-}
-
-function openEvent(i){
-const e=events[i];
-document.getElementById("homePage").style.display="none";
-document.getElementById("details").style.display="block";
-document.getElementById("eventTitle").textContent=e.name;
-document.getElementById("eventDesc").textContent=e.desc;
-document.getElementById("mode").textContent=e.mode;
-document.getElementById("eventRules").innerHTML=e.rules.map(r=>`<li>${r}</li>`).join("");
-
-let fields="";
-
-if(e.type==="individual"){
-fields=`
-<div class="member">
-<h3>Participant Details</h3>
-<label>Full Name</label><input name="name" required>
-<label>Registration Number</label><input name="reg" required>
-<label>Branch</label><input name="branch" required>
-<label>Email ID</label><input name="email" type="email" required>
-</div>`;
-}
-
-if(e.type==="team"){
-fields=`
-<label>Team Name</label>
-<input name="team" required placeholder="Enter team name">
-${memberFields(4)}`;
-}
-
-if(e.type==="esports"){
-fields=`
-<label>Team Name</label>
-<input name="team" required placeholder="Enter team name">
-<label>Select Game</label>
-<select name="game" required>
-<option value="">Choose your game</option>
-<option>Free Fire</option>
-<option>BGMI</option>
-<option>Light War</option>
-</select>
-${memberFields(4)}`;
-}
-
-document.getElementById("fields").innerHTML=fields;
-document.getElementById("regForm").reset();
-window.scrollTo(0,0);
-}
-
-function home(){
-document.getElementById("homePage").style.display="block";
-document.getElementById("details").style.display="none";
-window.scrollTo(0,0);
-}
-
-document.getElementById("regForm").addEventListener("submit",function(e){
-e.preventDefault();
-alert("Demo only! Registration database is not connected yet.");
-});
-</script>
+<footer>© 2027 TECHNOVATE | Technical Competition</footer>
 </body>
 </html>
