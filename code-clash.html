@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,100 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Code Clash | TECHNOVATE 2027</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;background:#080d1c;color:#fff}
-header{padding:20px 7%;background:#101932;border-bottom:1px solid #26385e}
-header a{color:#80dfff;text-decoration:none;font-weight:bold}
-main{max-width:850px;margin:auto;padding:45px 20px}
-.hero{text-align:center;padding:35px 15px}
-.tag{color:#75dfff;letter-spacing:3px;font-size:12px}
-h1{font-size:clamp(38px,7vw,58px);margin:20px 0}
-h1 span{color:#80aaff}
-.hero p{color:#b6c3df;line-height:1.8}
-.card{background:linear-gradient(145deg,#172442,#10182d);border:1px solid #344b79;border-radius:15px;padding:25px;margin:22px 0}
-h2{font-size:23px;margin-bottom:18px;color:#8cddff}
-ul{padding-left:22px;color:#c4cde0;line-height:2}
-label{display:block;margin:17px 0 8px;color:#dce8ff}
-input,select{width:100%;padding:14px;border-radius:8px;border:1px solid #3a4e75;background:#0b1326;color:white;font-size:15px}
-button{width:100%;padding:15px;border:0;border-radius:9px;background:linear-gradient(90deg,#287cff,#8658ff);color:white;font-size:16px;font-weight:bold;margin-top:22px}
-button:disabled{background:#424d65;color:#c4c9d3}
-.note{color:#9eaccb;font-size:13px;line-height:1.7;margin-top:14px}
-footer{text-align:center;color:#8997b8;padding:25px;border-top:1px solid #26385e}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  padding: 0;
+  background: #050816;
+}
+img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
 </style>
 </head>
 <body>
-<header>
-<a href="index.html">← TECHNOVATE 2027</a>
-</header>
 
-<main>
-<div class="hero">
-<div class="tag">EVENT 01 • INDIVIDUAL</div>
-<h1>CODE <span>CLASH</span></h1>
-<p>Think logically. Code smartly. Solve challenges.<br>
-Show your programming skills in Code Clash 2027.</p>
-</div>
+<img src="code-clash-art.png" alt="TECHNOVATE 2027 Code Clash Design">
 
-<div class="card">
-<h2>About the Event</h2>
-<p class="note">Code Clash is an individual programming challenge designed to test logical thinking, problem-solving and programming fundamentals.</p>
-</div>
-
-<div class="card">
-<h2>Event Rules</h2>
-<ul>
-<li>Individual participation only.</li>
-<li>Each participant must register with their own details.</li>
-<li>Use of AI tools or external assistance is not permitted during the test.</li>
-<li>Follow the instructions provided by the event coordinators.</li>
-<li>Any unfair practice may lead to disqualification.</li>
-<li>Test duration and question details will be announced by organizers.</li>
-</ul>
-</div>
-
-<div class="card">
-<h2>Individual Registration</h2>
-<form id="registration">
-<label>Full Name</label>
-<input type="text" name="name" placeholder="Enter your full name" required>
-
-<label>Registration Number</label>
-<input type="text" name="regno" placeholder="Enter registration number" required>
-
-<label>Branch</label>
-<select name="branch" required>
-<option value="">Select your branch</option>
-<option>CSE</option>
-<option>IT</option>
-<option>ECE</option>
-<option>EEE</option>
-<option>Mechanical</option>
-<option>Civil</option>
-<option>Other</option>
-</select>
-
-<label>Email ID</label>
-<input type="email" name="email" placeholder="Enter your email" required>
-
-<button type="submit">Submit Registration</button>
-<p class="note">Registration preview only. Backend connection is not yet configured, so this form does not save student details.</p>
-</form>
-</div>
-
-<div class="card">
-<h2>Competition Test</h2>
-<p class="note">The test will become available when the event administrator starts the competition.</p>
-<button disabled>TEST NOT STARTED</button>
-</div>
-</main>
-
-<footer>© 2027 TECHNOVATE | Code Clash</footer>
-
-<script>
-document.getElementById("registration").addEventListener("submit",function(e){
-e.preventDefault();
-alert("Registration form preview completed. Online registration will work after backend setup.");
-});
-</script>
 </body>
 </html>
