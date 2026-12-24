@@ -77,48 +77,109 @@ footer{text-align:center;color:#8997b8;padding:25px;border-top:1px solid #31506a
 <div id="members"></div>
 
 <button type="submit">Submit Team Registration</button>
-<p class="note">Registration preview only. Backend is not connected yet, so details will not be saved online.</p>
+  <div id="status" class="status" style="display:none;"></div>
+
 </form>
 </div>
 </main>
 
 <footer>© 2027 TECHNOVATE | Tech Debt</footer>
 
-<script>
-const countSelect=document.getElementById("memberCount");
-const members=document.getElementById("members");
 
-countSelect.addEventListener("change",function(){
-members.innerHTML="";
-const count=Number(this.value);
+<script type="module">
+import { db } from "./firebase.js";
+import {
+  collection,
+  addDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
 
-for(let i=1;i<=count;i++){
-const block=document.createElement("div");
-block.className="member";
-block.innerHTML=`
-<h3>Member ${i} ${i===1?"(Team Leader)":""}</h3>
-<label>Full Name</label>
-<input type="text" name="name${i}" placeholder="Enter full name" required>
-<label>Registration Number</label>
-<input type="text" name="reg${i}" placeholder="Enter registration number" required>
-<label>Branch</label>
-<select name="branch${i}" required>
-<option value="">Select branch</option>
-<option>CSE</option><option>IT</option><option>ECE</option>
-<option>EEE</option><option>Mechanical</option><option>Civil</option><option>Other</option>
-</select>
-<label>Email ID</label>
-<input type="email" name="email${i}" placeholder="Enter email address" required>
-`;
-members.appendChild(block);
-}
+const countSelect = document.getElementById("memberCount");
+const members = document.getElementById("members");
+const form = document.getElementById("teamForm");
+
+countSelect.addEventListener("change", function () {
+  members.innerHTML = "";
+  const count = Number(this.value);
+
+  if (count !== 3 && count !== 4) return;
+
+  for (let i = 1; i <= count; i++) {
+    const block = document.createElement("div");
+    block.className = "member";
+
+    block.innerHTML = `
+      <h3>Member ${i} ${i === 1 ? "(Team Leader)" : ""}</h3>
+
+      <label>Full Name</label>
+      <input type="text" name="name${i}" placeholder="Enter full name" required>
+
+      <label>Registration Number</label>
+      <input type="text" name="reg${i}" placeholder="Enter registration number" required>
+
+      <label>Branch</label>
+      <select name="branch${i}" required>
+        <option value="">Select branch</option>
+        <option>CSE</option><option>IT</option><option>ECE</option>
+        <option>EEE</option><option>Mechanical</option>
+        <option>Civil</option><option>Other</option>
+      </select>
+
+      <label>Email ID</label>
+      <input type="email" name="email${i}" placeholder="Enter email address" required>
+    `;
+
+    members.appendChild(block);
+  }
 });
 
-document.getElementById("teamForm").addEventListener("submit",function(e){
-e.preventDefault();
-if(!this.reportValidity())return;
-alert("Team registration preview completed. Online registration will be enabled after backend setup.");
+form.addEventListener("submit", async function (e) {
+  e.preventDefault();
+
+  if (!form.reportValidity()) return;
+
+  const total = Number(countSelect.value);
+  if (total !== 3 && total !== 4) return;
+
+  const button = form.querySelector('button[type="submit"]');
+  button.disabled = true;
+  button.textContent = "SUBMITTING...";
+
+  const teamMembers = [];
+
+  for (let i = 1; i <= total; i++) {
+    teamMembers.push({
+      name: form.elements["name" + i].value.trim(),
+      regNo: form.elements["reg" + i].value.trim(),
+      branch: form.elements["branch" + i].value,
+      email: form.elements["email" + i].value.trim()
+    });
+  }
+
+  try {
+    await addDoc(collection(db, "registrations"), {
+      teamName: form.elements["teamName"].value.trim(),
+      members: teamMembers,
+      event: "Tech Debt",
+      createdAt: serverTimestamp()
+    });
+
+    const status = document.getElementById("status");
+    status.textContent = "Team Registration Successful!";
+    status.style.display = "block";
+
+    form.reset();
+    members.innerHTML = "";
+
+  } catch (error) {
+    console.error(error);
+    alert("Registration failed. Please try again.");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Submit Team Registration";
+  }
 });
 </script>
+
 </body>
 </html>
