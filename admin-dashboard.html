@@ -142,6 +142,32 @@ footer{
  .panel{padding:15px}
  .welcome h1{font-size:25px}
 }
+
+#codingTestPanel label{
+ color:#9fdcff;
+ font-size:14px;
+}
+
+#codingTestPanel input:focus,
+#codingTestPanel textarea:focus{
+ outline:none;
+ border-color:#42dfff;
+ box-shadow:0 0 8px #087eae;
+}
+
+#questionList .question-card{
+ padding:15px;
+ margin-top:12px;
+ background:#081321;
+ border:1px solid #31516c;
+ border-radius:8px;
+}
+
+#questionList h3{
+ color:#42dfff;
+ margin-bottom:8px;
+}
+ 
 </style>
 </head>
 
@@ -226,6 +252,45 @@ footer{
  </div>
 
 </section>
+
+<section class="panel" id="codingTestPanel">
+
+ <h2>Code Clash - Test Management</h2>
+
+ <div style="display:grid;gap:15px;">
+
+  <div>
+   <label>Question Title</label>
+   <input type="text" id="questionTitle"
+    placeholder="Enter question title"
+    style="width:100%;padding:13px;margin-top:8px;background:#081321;color:white;border:1px solid #31516c;border-radius:7px;">
+  </div>
+
+  <div>
+   <label>Question Description</label>
+   <textarea id="questionDescription"
+    placeholder="Enter coding question..."
+    rows="5"
+    style="width:100%;padding:13px;margin-top:8px;background:#081321;color:white;border:1px solid #31516c;border-radius:7px;"></textarea>
+  </div>
+
+  <div>
+   <label>Test Duration (Minutes)</label>
+   <input type="number" id="testDuration"
+    value="60" min="1"
+    style="width:100%;padding:13px;margin-top:8px;background:#081321;color:white;border:1px solid #31516c;border-radius:7px;">
+  </div>
+
+  <button class="download" id="addQuestionBtn">
+   ADD QUESTION
+  </button>
+
+ </div>
+
+ <div id="questionList" style="margin-top:20px;"></div>
+
+</section>
+ 
 </main>
 
 <footer>
@@ -243,7 +308,9 @@ import {
 
 import {
  collection,
- onSnapshot
+ onSnapshot,
+ addDoc,
+ serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
 
 const events = [
@@ -256,6 +323,14 @@ const events = [
 
 let allRegistrations = [];
 
+let allQuestions = [];
+
+const questionTitle = document.getElementById("questionTitle");
+const questionDescription = document.getElementById("questionDescription");
+const testDuration = document.getElementById("testDuration");
+const addQuestionBtn = document.getElementById("addQuestionBtn");
+const questionList = document.getElementById("questionList");
+ 
 const message = document.getElementById("message");
 const registrationList = document.getElementById("registrationList");
 const eventFilter = document.getElementById("eventFilter");
