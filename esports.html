@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E-Sports Tournament | TECHNOVATE 2027</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#080810;color:white}
+header{padding:20px 7%;background:#11111d;border-bottom:1px solid #6935a0}
+header a{color:#c5a2ff;text-decoration:none;font-weight:bold}
+.hero{
+text-align:center;padding:90px 20px;
+background:radial-gradient(ellipse at 50% 45%,#67234d 0%,#29143d 40%,#080810 85%);
+position:relative;overflow:hidden
+}
+.hero:before,.hero:after{
+content:"";position:absolute;width:180px;height:180px;
+border:2px solid #e45cff55;border-radius:50%;
+box-shadow:0 0 45px #db32ff55;animation:glow 4s infinite alternate
+}
+.hero:before{left:-100px;top:20px}
+.hero:after{right:-100px;bottom:-80px}
+@keyframes glow{to{transform:scale(1.5);opacity:.3}}
+.tag{color:#ff83db;letter-spacing:4px;font-size:12px}
+h1{font-size:clamp(40px,8vw,72px);margin:25px 0}
+h1 span{background:linear-gradient(90deg,#ff62a8,#b98aff);-webkit-background-clip:text;color:transparent}
+.hero p{color:#e2cce9;line-height:1.8}
+main{max-width:900px;margin:auto;padding:30px 20px}
+.card{background:linear-gradient(145deg,#21152d,#11111e);border:1px solid #633c79;border-radius:16px;padding:25px;margin:22px 0;box-shadow:0 0 25px #d13aff12}
+h2{color:#e2a2ff;margin-bottom:18px;font-size:23px}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:17px}
+.game{
+border:1px solid #644179;background:#171324;border-radius:13px;
+padding:24px 15px;text-align:center;cursor:pointer;transition:.25s
+}
+.game:hover{transform:translateY(-5px);border-color:#ff70c7;box-shadow:0 0 25px #e347b744}
+.game.active{border:2px solid #ff70c7;background:#34203f}
+.game .emoji{font-size:42px}
+.game h3{margin:15px 0 8px;color:#f3c0ff}
+.game p{font-size:13px;color:#b9a8c8}
+label{display:block;margin:17px 0 8px;color:#eadcf5}
+input,select{width:100%;padding:14px;border-radius:8px;border:1px solid #654b78;background:#100e1a;color:white;font-size:15px}
+.member{margin-top:22px;padding:20px;border:1px solid #654b78;border-radius:12px;background:#151120}
+.member h3{color:#e8aaff;margin-bottom:12px}
+button{width:100%;padding:15px;border:0;border-radius:9px;background:linear-gradient(90deg,#e83c9a,#8849ed);color:white;font-size:16px;font-weight:bold;margin-top:22px;cursor:pointer}
+button:disabled{background:#51475a}
+.note{color:#b5a5c3;font-size:13px;line-height:1.7;margin-top:14px}
+#registrationSection{display:none}
+footer{text-align:center;color:#a18bab;padding:25px;border-top:1px solid #493252}
+</style>
+</head>
+<body>
+<header><a href="index.html">← TECHNOVATE 2027</a></header>
+
+<div class="hero">
+<div class="tag">EVENT 05 • GAMING TOURNAMENT</div>
+<h1>E-<span>SPORTS</span></h1>
+<p>Build your squad. Choose your game. Compete for glory.<br>
+Welcome to the TECHNOVATE Gaming Arena 2027.</p>
+</div>
+
+<main>
+<div class="card">
+<h2>About the Tournament</h2>
+<p class="note">Join the TECHNOVATE E-Sports tournament with your team. Choose one of the available games and register your squad to participate in the competition.</p>
+</div>
+
+<div class="card">
+<h2>Choose Your Game</h2>
+<p class="note">Select one game to continue with team registration.</p>
+<div class="games">
+<div class="game" data-game="Free Fire" onclick="chooseGame(this)">
+<div class="emoji">🔥</div>
+<h3>FREE FIRE</h3>
+<p>Team Gaming Challenge</p>
+</div>
+<div class="game" data-game="BGMI" onclick="chooseGame(this)">
+<div class="emoji">🎯</div>
+<h3>BGMI</h3>
+<p>Team Gaming Challenge</p>
+</div>
+<div class="game" data-game="Light War" onclick="chooseGame(this)">
+<div class="emoji">⚔️</div>
+<h3>LIGHT WAR</h3>
+<p>Team Gaming Challenge</p>
+</div>
+</div>
+<p class="note" id="selectedGame">No game selected yet.</p>
+</div>
+
+<div class="card">
+<h2>Tournament Rules</h2>
+<ul style="padding-left:22px;color:#cbbbd8;line-height:2">
+<li>Team participation is compulsory.</li>
+<li>Minimum 3 and maximum 4 members per team.</li>
+<li>Member 1 will be considered the Team Leader.</li>
+<li>Each team must select only one game.</li>
+<li>Follow the match schedule and instructions announced by organizers.</li>
+<li>Unfair practices may lead to disqualification.</li>
+<li>Game-specific rules will be announced by coordinators.</li>
+</ul>
+</div>
+
+<div class="card" id="registrationSection">
+<h2>Team Registration</h2>
+<form id="teamForm">
+<label>Selected Game</label>
+<input type="text" id="gameName" readonly required>
+
+<label>Team Name</label>
+<input type="text" id="teamName" placeholder="Enter your team name" required>
+
+<label>Number of Team Members</label>
+<select id="memberCount" required>
+<option value="">Select members</option>
+<option value="3">3 Members</option>
+<option value="4">4 Members</option>
+</select>
+
+<div id="members"></div>
+
+<button type="submit">Register Your Team</button>
+<p class="note">Registration preview only. Backend is not connected yet, so details will not be saved online.</p>
+</form>
+</div>
+</main>
+
+<footer>© 2027 TECHNOVATE | E-Sports Tournament</footer>
+
+<script>
+let selected="";
+function chooseGame(element){
+selected=element.dataset.game;
+document.querySelectorAll(".game").forEach(g=>g.classList.remove("active"));
+element.classList.add("active");
+document.getElementById("gameName").value=selected;
+document.getElementById("selectedGame").textContent="Selected Game: "+selected;
+document.getElementById("registrationSection").style.display="block";
+document.getElementById("registrationSection").scrollIntoView({behavior:"smooth"});
+}
+
+const countSelect=document.getElementById("memberCount");
+const members=document.getElementById("members");
+
+countSelect.addEventListener("change",function(){
+members.innerHTML="";
+const count=Number(this.value);
+for(let i=1;i<=count;i++){
+const block=document.createElement("div");
+block.className="member";
+block.innerHTML=`
+<h3>Member ${i} ${i===1?"(Team Leader)":""}</h3>
+<label>Full Name</label>
+<input type="text" name="name${i}" placeholder="Enter full name" required>
+<label>Registration Number</label>
+<input type="text" name="reg${i}" placeholder="Enter registration number" required>
+<label>Branch</label>
+<select name="branch${i}" required>
+<option value="">Select branch</option>
+<option>CSE</option><option>IT</option><option>ECE</option>
+<option>EEE</option><option>Mechanical</option><option>Civil</option><option>Other</option>
+</select>
+<label>Email ID</label>
+<input type="email" name="email${i}" placeholder="Enter email address" required>
+`;
+members.appendChild(block);
+}
+});
+
+document.getElementById("teamForm").addEventListener("submit",function(e){
+e.preventDefault();
+if(!this.reportValidity())return;
+if(!selected){alert("Please select a game first.");return;}
+alert("E-Sports registration preview completed. Online registration will be enabled after backend setup.");
+});
+</script>
+</body>
+</html>
