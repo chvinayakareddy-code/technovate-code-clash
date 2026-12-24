@@ -5,220 +5,78 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin Dashboard | TECHNOVATE 2027</title>
-
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-
-body{
- font-family:Arial,sans-serif;
- background:#070d19;
- color:white;
- min-height:100vh;
-}
-
-header{
- padding:22px 6%;
- background:#101c30;
- border-bottom:1px solid #245477;
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:15px;
- flex-wrap:wrap;
-}
-
+body{font-family:Arial,sans-serif;background:#070d19;color:white;min-height:100vh}
+header{padding:22px 6%;background:#101c30;border-bottom:1px solid #245477;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
 header h2{color:#42dfff}
 header p{color:#a9bed3;font-size:12px;margin-top:5px}
-
-.logout{
- padding:11px 18px;
- border:1px solid #ff647c;
- border-radius:7px;
- background:#351a29;
- color:#ff9cac;
- cursor:pointer;
-}
-
-.logout:hover{background:#60243a}
-
-main{
- max-width:1200px;
- margin:auto;
- padding:30px 20px;
-}
-
+button{cursor:pointer}
+.logout{padding:11px 18px;border:1px solid #ff647c;border-radius:7px;background:#351a29;color:#ff9cac}
+main{max-width:1200px;margin:auto;padding:30px 20px}
 .welcome{margin-bottom:25px}
 .welcome h1{font-size:30px;margin-bottom:10px}
 .welcome p{color:#9eb5ce}
-
-.stats{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
- gap:16px;
- margin-bottom:28px;
-}
-
-.stat{
- padding:22px;
- border:1px solid #234969;
- border-radius:12px;
- background:linear-gradient(145deg,#142b43,#101827);
-}
-
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:28px}
+.stat,.panel{background:#101a2a;border:1px solid #244563;border-radius:13px;padding:22px;margin-bottom:25px}
+.stat{background:linear-gradient(145deg,#142b43,#101827)}
 .stat p{color:#9db6d0;font-size:14px}
 .stat h2{font-size:30px;color:#42dfff;margin-top:12px}
-
-.panel{
- background:#101a2a;
- border:1px solid #244563;
- border-radius:13px;
- padding:22px;
- margin-bottom:25px;
-}
-
 .panel h2{color:#42dfff;margin-bottom:18px}
-
-.controls{
- display:flex;
- gap:12px;
- flex-wrap:wrap;
-}
-
-select{
- flex:1;
- min-width:200px;
- padding:13px;
- background:#081321;
- border:1px solid #31516c;
- color:white;
- border-radius:7px;
-}
-
-.download{
- padding:13px 18px;
- border:0;
- border-radius:7px;
- background:linear-gradient(90deg,#087eae,#12c9e8);
- color:#061421;
- font-weight:bold;
- cursor:pointer;
-}
-
+.controls{display:flex;gap:12px;flex-wrap:wrap}
+input,select,textarea{width:100%;padding:13px;background:#081321;border:1px solid #31516c;color:white;border-radius:7px;margin-top:7px}
+select{flex:1;min-width:200px}
+label{display:block;color:#9fdcff;font-size:14px;margin-top:12px}
+.download,.primary{padding:13px 18px;border:0;border-radius:7px;background:linear-gradient(90deg,#087eae,#12c9e8);color:#061421;font-weight:bold}
+.danger{padding:9px 12px;background:#512334;color:#ff9cac;border:1px solid #ff647c;border-radius:6px}
+.secondary{padding:9px 12px;background:#17344c;color:#bcefff;border:1px solid #31516c;border-radius:6px}
 .table-wrap{overflow-x:auto}
-
-table{
- width:100%;
- min-width:650px;
- border-collapse:collapse;
- margin-top:15px;
-}
-
-th,td{
- padding:14px;
- text-align:left;
- border-bottom:1px solid #293d55;
- font-size:13px;
-}
-
+table{width:100%;min-width:650px;border-collapse:collapse;margin-top:15px}
+th,td{padding:14px;text-align:left;border-bottom:1px solid #293d55;font-size:13px}
 th{color:#42dfff;background:#14263b}
 td{color:#d2e1ef}
-
-#message{
- margin-top:18px;
- color:#9fdcff;
- line-height:1.6;
-}
-
-footer{
- text-align:center;
- padding:25px;
- color:#8299b1;
-}
-
+#message,#questionMessage{margin-top:18px;color:#9fdcff;line-height:1.6}
+.question-card{padding:16px;margin-top:12px;background:#081321;border:1px solid #31516c;border-radius:8px}
+.question-card h3{color:#42dfff;margin-bottom:8px}
+.question-card p{color:#c1d2e3;margin-top:8px;white-space:pre-wrap}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.status{padding:12px;border-radius:7px;background:#081321;border:1px solid #31516c;margin-bottom:15px}
+footer{text-align:center;padding:25px;color:#8299b1}
 @media(max-width:600px){
  main{padding:20px 12px}
  .panel{padding:15px}
  .welcome h1{font-size:25px}
 }
-
-#codingTestPanel label{
- color:#9fdcff;
- font-size:14px;
-}
-
-#codingTestPanel input:focus,
-#codingTestPanel textarea:focus{
- outline:none;
- border-color:#42dfff;
- box-shadow:0 0 8px #087eae;
-}
-
-#questionList .question-card{
- padding:15px;
- margin-top:12px;
- background:#081321;
- border:1px solid #31516c;
- border-radius:8px;
-}
-
-#questionList h3{
- color:#42dfff;
- margin-bottom:8px;
-}
- 
 </style>
 </head>
 
 <body>
-
 <header>
  <div>
   <h2>TECHNOVATE 2027</h2>
   <p>ADMINISTRATION PORTAL</p>
  </div>
-
  <button class="logout" id="logoutBtn">LOGOUT</button>
 </header>
 
 <main>
-
 <section class="welcome">
  <h1>Admin Dashboard</h1>
- <p>Manage event registrations and download student records.</p>
+ <p>Manage event registrations and coding tests.</p>
 </section>
 
 <section class="stats">
-
- <div class="stat">
-  <p>Total Registrations</p>
-  <h2 id="totalCount">0</h2>
- </div>
-
- <div class="stat">
-  <p>Code Clash</p>
-  <h2 id="codeCount">0</h2>
- </div>
-
- <div class="stat">
-  <p>Team Events</p>
-  <h2 id="teamCount">0</h2>
- </div>
-
- <div class="stat">
-  <p>E-Sports</p>
-  <h2 id="esportsCount">0</h2>
- </div>
-
+ <div class="stat"><p>Total Registrations</p><h2 id="totalCount">0</h2></div>
+ <div class="stat"><p>Code Clash</p><h2 id="codeCount">0</h2></div>
+ <div class="stat"><p>Team Events</p><h2 id="teamCount">0</h2></div>
+ <div class="stat"><p>E-Sports</p><h2 id="esportsCount">0</h2></div>
 </section>
 
 <section class="panel">
-
  <h2>Event Registrations</h2>
-
  <div class="controls">
-
   <select id="eventFilter">
    <option value="All">All Events</option>
    <option value="Code Clash">Code Clash</option>
@@ -227,93 +85,88 @@ footer{
    <option value="Tech Debt">Tech Debt</option>
    <option value="E-Sports">E-Sports</option>
   </select>
-
-  <button class="download" id="downloadBtn">
-   DOWNLOAD EXCEL
-  </button>
-
+  <button class="download" id="downloadBtn">DOWNLOAD EXCEL</button>
  </div>
-
  <div id="message">Loading registrations...</div>
-
  <div class="table-wrap">
   <table>
    <thead>
-    <tr>
-     <th>Event</th>
-     <th>Team / Student</th>
-     <th>Game</th>
-     <th>Members</th>
-     <th>Registration Details</th>
-    </tr>
+    <tr><th>Event</th><th>Team / Student</th><th>Game</th><th>Members</th><th>Details</th></tr>
    </thead>
    <tbody id="registrationList"></tbody>
   </table>
  </div>
-
 </section>
 
 <section class="panel" id="codingTestPanel">
-
  <h2>Code Clash - Test Management</h2>
 
- <div style="display:grid;gap:15px;">
-
-  <div>
-   <label>Question Title</label>
-   <input type="text" id="questionTitle"
-    placeholder="Enter question title"
-    style="width:100%;padding:13px;margin-top:8px;background:#081321;color:white;border:1px solid #31516c;border-radius:7px;">
-  </div>
-
-  <div>
-   <label>Question Description</label>
-   <textarea id="questionDescription"
-    placeholder="Enter coding question..."
-    rows="5"
-    style="width:100%;padding:13px;margin-top:8px;background:#081321;color:white;border:1px solid #31516c;border-radius:7px;"></textarea>
-  </div>
-
-  <div>
-   <label>Test Duration (Minutes)</label>
-   <input type="number" id="testDuration"
-    value="60" min="1"
-    style="width:100%;padding:13px;margin-top:8px;background:#081321;color:white;border:1px solid #31516c;border-radius:7px;">
-  </div>
-
-  <button class="download" id="addQuestionBtn">
-   ADD QUESTION
-  </button>
-
+ <div class="status">
+  <p>Test Status: <strong id="testStatus">Loading...</strong></p>
+  <p style="margin-top:8px">Duration: <strong id="currentDuration">60 minutes</strong></p>
  </div>
 
- <div id="questionList" style="margin-top:20px;"></div>
+ <label>Test Duration (Minutes)</label>
+ <input type="number" id="testDuration" min="1" max="300" value="60">
 
+ <div class="actions">
+  <button class="primary" id="saveSettingsBtn">SAVE DURATION</button>
+  <button class="primary" id="startTestBtn">START TEST</button>
+  <button class="danger" id="stopTestBtn">STOP TEST</button>
+ </div>
+
+ <div style="margin-top:25px;border-top:1px solid #31516c;padding-top:20px">
+  <h2>Add Coding Question</h2>
+
+  <label>Question Title</label>
+  <input type="text" id="questionTitle" placeholder="Enter question title">
+
+  <label>Question Description</label>
+  <textarea id="questionDescription" rows="5" placeholder="Enter complete coding problem description"></textarea>
+
+  <label>Supported Languages</label>
+  <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px">
+   <label><input type="checkbox" class="language" value="C" checked style="width:auto"> C</label>
+   <label><input type="checkbox" class="language" value="Python" checked style="width:auto"> Python</label>
+   <label><input type="checkbox" class="language" value="Java" checked style="width:auto"> Java</label>
+   <label><input type="checkbox" class="language" value="C++" checked style="width:auto"> C++</label>
+  </div>
+
+  <div class="actions">
+   <button class="primary" id="addQuestionBtn">ADD QUESTION</button>
+   <button class="secondary" id="cancelEditBtn" style="display:none">CANCEL EDIT</button>
+  </div>
+  <div id="questionMessage"></div>
+ </div>
+
+ <div style="margin-top:25px;border-top:1px solid #31516c;padding-top:20px">
+  <h2>Added Coding Questions</h2>
+  <div id="questionList">Loading questions...</div>
+ </div>
 </section>
- 
+
+<section class="panel">
+ <h2>Student Coding Submissions</h2>
+ <p style="color:#9eb5ce">Student submissions and automatic evaluation results will appear here after the student test system and code evaluator are connected.</p>
+ <div id="submissionList" style="margin-top:15px;color:#9fdcff">Submission system not connected yet.</div>
+</section>
 </main>
 
-<footer>
- © 2027 TECHNOVATE | Admin Portal
-</footer>
+<footer>© 2027 TECHNOVATE | Admin Portal</footer>
 
 <script type="module">
-
-import { auth, db } from "./firebase.js";
+import {auth,db} from "./firebase.js";
 
 import {
- onAuthStateChanged,
- signOut
+ onAuthStateChanged,signOut
 } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
 
 import {
- collection,
- onSnapshot,
- addDoc,
- serverTimestamp
+ collection,onSnapshot,addDoc,serverTimestamp,
+ doc,setDoc,updateDoc,deleteDoc
 } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
 
-const events = [
+const events=[
  "Code Clash",
  "Cyber Security Puzzle",
  "Create a Website Using AI",
@@ -321,369 +174,358 @@ const events = [
  "E-Sports"
 ];
 
-let allRegistrations = [];
+let allRegistrations=[];
+let allQuestions=[];
+let editingQuestionId=null;
+let testSettings={enabled:false,duration:60};
 
-let allQuestions = [];
+const $=id=>document.getElementById(id);
 
-const questionTitle = document.getElementById("questionTitle");
-const questionDescription = document.getElementById("questionDescription");
-const testDuration = document.getElementById("testDuration");
-const addQuestionBtn = document.getElementById("addQuestionBtn");
-const questionList = document.getElementById("questionList");
- 
-const message = document.getElementById("message");
-const registrationList = document.getElementById("registrationList");
-const eventFilter = document.getElementById("eventFilter");
+const message=$("message");
+const registrationList=$("registrationList");
+const eventFilter=$("eventFilter");
+const questionList=$("questionList");
+const questionMessage=$("questionMessage");
 
-const logoutBtn = document.getElementById("logoutBtn");
-const downloadBtn = document.getElementById("downloadBtn");
+const questionTitle=$("questionTitle");
+const questionDescription=$("questionDescription");
+const testDuration=$("testDuration");
 
-onAuthStateChanged(auth, (user) => {
+const addQuestionBtn=$("addQuestionBtn");
 
+onAuthStateChanged(auth,user=>{
  if(!user){
-  window.location.href = "admin.html";
+  window.location.href="admin.html";
   return;
  }
 
- onSnapshot(
-  collection(db,"registrations"),
+ onSnapshot(collection(db,"registrations"),snapshot=>{
+  allRegistrations=snapshot.docs.map(d=>({id:d.id,...d.data()}));
+  updateDashboard();
+ },error=>{
+  console.error(error);
+  message.textContent="Unable to load registrations.";
+ });
 
-  (snapshot) => {
+ onSnapshot(collection(db,"codingQuestions"),snapshot=>{
+  allQuestions=snapshot.docs.map(d=>({id:d.id,...d.data()}));
+  showQuestions();
+ },error=>{
+  console.error(error);
+  questionList.textContent="Unable to load questions.";
+ });
 
-   allRegistrations = snapshot.docs.map(doc => ({
-    id:doc.id,
-    ...doc.data()
-   }));
-
-   updateDashboard();
-
-  },
-
-  (error) => {
-   console.error(error);
-   message.textContent = "Unable to load live registrations.";
+ onSnapshot(doc(db,"testSettings","codeClash"),snapshot=>{
+  if(snapshot.exists()){
+   testSettings=snapshot.data();
+  }else{
+   testSettings={enabled:false,duration:60};
   }
- );
-
+  updateTestStatus();
+ },error=>{
+  console.error(error);
+  $("testStatus").textContent="Unable to load settings";
+ });
 });
 
 function updateDashboard(){
-
- document.getElementById("totalCount").textContent =
-  allRegistrations.length;
-
- document.getElementById("codeCount").textContent =
-  allRegistrations.filter(r => r.event === "Code Clash").length;
-
- document.getElementById("teamCount").textContent =
-  allRegistrations.filter(r =>
-   events.includes(r.event) && r.event !== "Code Clash"
-  ).length;
-
- document.getElementById("esportsCount").textContent =
-  allRegistrations.filter(r => r.event === "E-Sports").length;
-
+ $("totalCount").textContent=allRegistrations.length;
+ $("codeCount").textContent=allRegistrations.filter(r=>r.event==="Code Clash").length;
+ $("teamCount").textContent=allRegistrations.filter(r=>events.includes(r.event)&&r.event!=="Code Clash").length;
+ $("esportsCount").textContent=allRegistrations.filter(r=>r.event==="E-Sports").length;
  showRegistrations();
 }
 
 function showRegistrations(){
+ registrationList.innerHTML="";
+ const selected=eventFilter.value;
+ const filtered=allRegistrations.filter(r=>selected==="All"||r.event===selected);
 
- registrationList.innerHTML = "";
-
- const selected = eventFilter.value;
-
- const filtered = allRegistrations.filter(r =>
-  selected === "All" || r.event === selected
- );
-
- if(filtered.length === 0){
-  message.textContent = "No registrations found for this event.";
+ if(!filtered.length){
+  message.textContent="No registrations found.";
   return;
  }
 
- message.textContent =
-  "Showing " + filtered.length + " registration(s).";
+ message.textContent="Showing "+filtered.length+" registration(s).";
 
- filtered.forEach(record => {
+ filtered.forEach(record=>{
+  const isCode=record.event==="Code Clash";
+  const members=isCode?[record]:(Array.isArray(record.members)?record.members:[]);
+  const row=document.createElement("tr");
 
-  const row = document.createElement("tr");
-
-  const isCodeClash = record.event === "Code Clash";
-
-  const members = isCodeClash
-   ? [record]
-   : (Array.isArray(record.members) ? record.members : []);
-
-  const teamName = record.teamName || record.name || "Individual";
-
-  const values = [
-   record.event || "",
-   teamName,
-   record.game || "-",
-   isCodeClash ? "1 Student" : members.length + " Members"
-  ];
-
-  values.forEach(value => {
-   const cell = document.createElement("td");
-   cell.textContent = value;
-   row.appendChild(cell);
+  [
+   record.event||"",
+   record.teamName||record.name||"Individual",
+   record.game||"-",
+   isCode?"1 Student":members.length+" Members"
+  ].forEach(value=>{
+   const td=document.createElement("td");
+   td.textContent=value;
+   row.appendChild(td);
   });
 
-  const actionCell = document.createElement("td");
-  const viewButton = document.createElement("button");
-
-  viewButton.textContent = "View Details";
-  viewButton.style.cssText =
-   "padding:9px 13px;background:#087eae;color:white;border:0;border-radius:6px;cursor:pointer;";
-
-  actionCell.appendChild(viewButton);
+  const actionCell=document.createElement("td");
+  const view=document.createElement("button");
+  view.className="secondary";
+  view.textContent="View Details";
+  actionCell.appendChild(view);
   row.appendChild(actionCell);
-
   registrationList.appendChild(row);
 
-  const detailRow = document.createElement("tr");
-  detailRow.style.display = "none";
+  const detailRow=document.createElement("tr");
+  detailRow.style.display="none";
+  const detailCell=document.createElement("td");
+  detailCell.colSpan=5;
 
-  const detailCell = document.createElement("td");
-  detailCell.colSpan = 5;
+  members.forEach((member,i)=>{
+   const box=document.createElement("div");
+   box.className="question-card";
+   const heading=document.createElement("h3");
+   heading.textContent=isCode?"Student Details":"Member "+(i+1)+(i===0?" (Team Leader)":"");
+   box.appendChild(heading);
 
-  const heading = document.createElement("h3");
-  heading.textContent = "Student / Team Member Details";
-  heading.style.color = "#42dfff";
-  detailCell.appendChild(heading);
-
-  members.forEach((member,i) => {
-
-   const box = document.createElement("div");
-
-   box.style.cssText =
-    "padding:14px;margin-top:12px;border:1px solid #31516c;border-radius:8px;background:#081321;";
-
-   const title = document.createElement("strong");
-
-   title.textContent = isCodeClash
-    ? "Student Details"
-    : "Member " + (i+1) + (i===0 ? " (Team Leader)" : "");
-
-   title.style.color = "#42dfff";
-   box.appendChild(title);
-
-   const fields = [
-    ["Full Name",member.name],
-    ["Registration Number",member.regNo],
-    ["Branch",member.branch],
-    ["Email",member.email]
-   ];
-
-   fields.forEach(([label,value]) => {
-    const p = document.createElement("p");
-    p.style.cssText = "margin-top:8px;color:#d2e1ef;";
-    p.textContent = label + ": " + (value || "-");
+   [["Full Name",member.name],["Registration Number",member.regNo],["Branch",member.branch],["Email",member.email]].forEach(([label,value])=>{
+    const p=document.createElement("p");
+    p.textContent=label+": "+(value||"-");
     box.appendChild(p);
    });
-
    detailCell.appendChild(box);
   });
 
   detailRow.appendChild(detailCell);
   registrationList.appendChild(detailRow);
 
-  viewButton.addEventListener("click",() => {
-
-   const isOpen = detailRow.style.display !== "none";
-
-   detailRow.style.display = isOpen ? "none" : "table-row";
-
-   viewButton.textContent =
-    isOpen ? "View Details" : "Hide Details";
+  view.addEventListener("click",()=>{
+   const open=detailRow.style.display!=="none";
+   detailRow.style.display=open?"none":"table-row";
+   view.textContent=open?"View Details":"Hide Details";
   });
-
  });
 }
 
 eventFilter.addEventListener("change",showRegistrations);
 
+$("downloadBtn").addEventListener("click",()=>{
+ const selected=eventFilter.value;
+ const filtered=allRegistrations.filter(r=>selected==="All"||r.event===selected);
 
-downloadBtn.addEventListener("click", () => {
+ if(!filtered.length){message.textContent="No records available.";return;}
+ if(typeof XLSX==="undefined"){message.textContent="Excel library could not load.";return;}
 
- const selected = eventFilter.value;
+ const workbook=XLSX.utils.book_new();
+ const eventNames=selected==="All"?events:[selected];
 
- const filtered = allRegistrations.filter(r =>
-  selected === "All" || r.event === selected
- );
+ eventNames.forEach(eventName=>{
+  const records=filtered.filter(r=>r.event===eventName);
+  if(!records.length)return;
 
- if(filtered.length === 0){
-  message.textContent = "No records available.";
-  return;
- }
+  let rows=[];
 
- if(typeof XLSX === "undefined"){
-  message.textContent = "Excel library could not load.";
-  return;
- }
+  if(eventName==="Code Clash"){
+   rows=[
+    ["CODE CLASH REGISTRATIONS"],
+    ["Student No","Student Name","Registration Number","Branch","Email"]
+   ];
+   records.forEach((r,i)=>rows.push(["Student "+(i+1),r.name||"",r.regNo||"",r.branch||"",r.email||""]));
+  }else{
+   const header=["TEAM"];
+   for(let i=1;i<=4;i++)header.push("MEMBER "+i,"Name","Registration Number","Branch","Email");
+   rows.push([eventName.toUpperCase()+" REGISTRATIONS"]);
+   rows.push(header);
 
- const workbook = XLSX.utils.book_new();
-
- const eventNames = selected === "All" ? events : [selected];
-
- eventNames.forEach(eventName => {
-
-  const records = filtered.filter(r => r.event === eventName);
-  if(records.length === 0) return;
-
-  const rows = [];
-
-  if(eventName === "Code Clash") {
-
-   rows.push(["STUDENT REGISTRATIONS"]);
-   rows.push(["Student No", "Student Name", "Registration Number", "Branch", "Email"]);
-
-   records.forEach((record,index) => {
-    rows.push([
-     "Student " + (index + 1),
-     record.name || "",
-     record.regNo || "",
-     record.branch || "",
-     record.email || ""
-    ]);
-   });
-
-  } else {
-
-   records.forEach((record,index) => {
-
-    const members = Array.isArray(record.members)
-     ? record.members
-     : [];
-
-    const maxMembers = 4;
-    const row = ["TEAM " + (index + 1)];
-
-    for(let i = 0; i < maxMembers; i++){
-
-     const member = members[i] || {};
-
-     row.push(
-      i < members.length ? "MEMBER " + (i + 1) : "",
-      member.name || "",
-      member.regNo || "",
-      member.branch || "",
-      member.email || ""
-     );
-
+   records.forEach((r,i)=>{
+    const members=Array.isArray(r.members)?r.members:[];
+    const row=["TEAM "+(i+1)];
+    for(let j=0;j<4;j++){
+     const m=members[j]||{};
+     row.push(j<members.length?"MEMBER "+(j+1):"",m.name||"",m.regNo||"",m.branch||"",m.email||"");
     }
-
     rows.push(row);
-
    });
-
-   const header = ["TEAM"];
-
-   for(let i = 1; i <= 4; i++){
-    header.push(
-     "MEMBER " + i,
-     "Name",
-     "Registration Number",
-     "Branch",
-     "Email"
-    );
-   }
-
-   rows.unshift(header);
-   rows.unshift([eventName.toUpperCase() + " REGISTRATIONS"]);
-
   }
 
-  const worksheet = XLSX.utils.aoa_to_sheet(rows);
-
-  worksheet["!cols"] = [
-   {wch:16},
-   {wch:16},{wch:24},{wch:24},{wch:18},{wch:30},
-   {wch:16},{wch:24},{wch:24},{wch:18},{wch:30},
-   {wch:16},{wch:24},{wch:24},{wch:18},{wch:30},
-   {wch:16},{wch:24},{wch:24},{wch:18},{wch:30}
-  ];
-
-  worksheet["!rows"] = rows.map((row,index) => ({
-   hpt: index < 2 ? 28 : 85
-  }));
-
-  worksheet["!autofilter"] = {
-   ref: "A2:U" + rows.length
-  };
-
-  XLSX.utils.book_append_sheet(
-   workbook,
-   worksheet,
-   eventName.substring(0,31)
-  );
-
+  const ws=XLSX.utils.aoa_to_sheet(rows);
+  ws["!cols"]=Array.from({length:eventName==="Code Clash"?5:21},(_,i)=>({wch:i===0?18:(i%5===2?26:20)}));
+  XLSX.utils.book_append_sheet(workbook,ws,eventName.substring(0,31));
  });
 
- const filename = selected === "All"
-  ? "TECHNOVATE_All_Registrations.xlsx"
-  : selected.replace(/[^a-z0-9]/gi,"_") + ".xlsx";
-
+ const filename=selected==="All"?"TECHNOVATE_All_Registrations.xlsx":selected.replace(/[^a-z0-9]/gi,"_")+".xlsx";
  XLSX.writeFile(workbook,filename);
-
- message.textContent = "Excel downloaded successfully.";
-
+ message.textContent="Excel downloaded successfully.";
 });
 
-addQuestionBtn.addEventListener("click", async () => {
+function updateTestStatus(){
+ $("testStatus").textContent=testSettings.enabled?"RUNNING":"STOPPED";
+ $("testStatus").style.color=testSettings.enabled?"#65f5a4":"#ff9cac";
+ $("currentDuration").textContent=(testSettings.duration||60)+" minutes";
+ testDuration.value=testSettings.duration||60;
+}
 
- const title = questionTitle.value.trim();
- const description = questionDescription.value.trim();
- const duration = Number(testDuration.value);
+$("saveSettingsBtn").addEventListener("click",async()=>{
+ const duration=Number(testDuration.value);
+ if(!Number.isInteger(duration)||duration<1||duration>300){
+  questionMessage.textContent="Enter a duration between 1 and 300 minutes.";
+  return;
+ }
+ try{
+  await setDoc(doc(db,"testSettings","codeClash"),{
+   enabled:!!testSettings.enabled,
+   duration,
+   updatedAt:serverTimestamp()
+  },{merge:true});
+  questionMessage.textContent="Test duration saved.";
+ }catch(e){
+  console.error(e);
+  questionMessage.textContent="Could not save settings. Check Firestore Rules.";
+ }
+});
 
- if(!title || !description || duration < 1){
-  message.textContent = "Please enter all question details correctly.";
+async function setTestStatus(enabled){
+ try{
+  await setDoc(doc(db,"testSettings","codeClash"),{
+   enabled,
+   duration:Number(testDuration.value)||60,
+   updatedAt:serverTimestamp()
+  },{merge:true});
+  questionMessage.textContent=enabled?"Test started.":"Test stopped.";
+ }catch(e){
+  console.error(e);
+  questionMessage.textContent="Unable to update test status. Check Firestore Rules.";
+ }
+}
+
+$("startTestBtn").addEventListener("click",()=>setTestStatus(true));
+$("stopTestBtn").addEventListener("click",()=>setTestStatus(false));
+
+function getSelectedLanguages(){
+ return [...document.querySelectorAll(".language:checked")].map(el=>el.value);
+}
+
+function resetQuestionForm(){
+ questionTitle.value="";
+ questionDescription.value="";
+ document.querySelectorAll(".language").forEach(el=>el.checked=true);
+ editingQuestionId=null;
+ addQuestionBtn.textContent="ADD QUESTION";
+ $("cancelEditBtn").style.display="none";
+}
+
+addQuestionBtn.addEventListener("click",async()=>{
+ const title=questionTitle.value.trim();
+ const description=questionDescription.value.trim();
+ const languages=getSelectedLanguages();
+
+ if(!title||!description||!languages.length){
+  questionMessage.textContent="Enter a title, description and select at least one language.";
   return;
  }
 
- addQuestionBtn.disabled = true;
- addQuestionBtn.textContent = "SAVING...";
+ addQuestionBtn.disabled=true;
 
  try{
-  await addDoc(collection(db,"codingQuestions"), {
-   title: title,
-   description: description,
-   createdAt: serverTimestamp()
+  const data={
+   title,
+   description,
+   languages,
+   updatedAt:serverTimestamp()
+  };
+
+  if(editingQuestionId){
+   await updateDoc(doc(db,"codingQuestions",editingQuestionId),data);
+   questionMessage.textContent="Question updated.";
+  }else{
+   await addDoc(collection(db,"codingQuestions"),{
+    ...data,
+    createdAt:serverTimestamp()
+   });
+   questionMessage.textContent="Question added successfully.";
+  }
+  resetQuestionForm();
+ }catch(e){
+  console.error(e);
+  questionMessage.textContent="Unable to save question. Check Firestore Rules.";
+ }finally{
+  addQuestionBtn.disabled=false;
+ }
+});
+
+$("cancelEditBtn").addEventListener("click",resetQuestionForm);
+
+function showQuestions(){
+ questionList.innerHTML="";
+
+ if(!allQuestions.length){
+  questionList.textContent="No coding questions added yet.";
+  return;
+ }
+
+ allQuestions.forEach((q,index)=>{
+  const card=document.createElement("div");
+  card.className="question-card";
+
+  const heading=document.createElement("h3");
+  heading.textContent="Question "+(index+1)+": "+q.title;
+  card.appendChild(heading);
+
+  const description=document.createElement("p");
+  description.textContent=q.description||"";
+  card.appendChild(description);
+
+  const langs=document.createElement("p");
+  langs.textContent="Languages: "+(q.languages||[]).join(", ");
+  card.appendChild(langs);
+
+  const actions=document.createElement("div");
+  actions.className="actions";
+
+  const edit=document.createElement("button");
+  edit.className="secondary";
+  edit.textContent="EDIT";
+  edit.addEventListener("click",()=>{
+   editingQuestionId=q.id;
+   questionTitle.value=q.title||"";
+   questionDescription.value=q.description||"";
+   document.querySelectorAll(".language").forEach(el=>{
+    el.checked=(q.languages||[]).includes(el.value);
+   });
+   addQuestionBtn.textContent="UPDATE QUESTION";
+   $("cancelEditBtn").style.display="inline-block";
+   $("codingTestPanel").scrollIntoView({behavior:"smooth"});
   });
 
-  questionTitle.value = "";
-  questionDescription.value = "";
+  const remove=document.createElement("button");
+  remove.className="danger";
+  remove.textContent="DELETE";
+  remove.addEventListener("click",async()=>{
+   if(!confirm("Delete this question?"))return;
+   try{
+    await deleteDoc(doc(db,"codingQuestions",q.id));
+    questionMessage.textContent="Question deleted.";
+   }catch(e){
+    console.error(e);
+    questionMessage.textContent="Unable to delete question.";
+   }
+  });
 
-  message.textContent = "Question added successfully.";
+  actions.append(edit,remove);
+  card.appendChild(actions);
+  questionList.appendChild(card);
+ });
+}
 
- }catch(error){
-  console.error(error);
-  message.textContent = "Unable to save question. Check Firestore rules.";
- }finally{
-  addQuestionBtn.disabled = false;
-  addQuestionBtn.textContent = "ADD QUESTION";
- }
-
-});
-
-logoutBtn.addEventListener("click",async()=>{
-
- logoutBtn.disabled = true;
- logoutBtn.textContent = "LOGGING OUT...";
-
+$("logoutBtn").addEventListener("click",async()=>{
+ $("logoutBtn").disabled=true;
+ $("logoutBtn").textContent="LOGGING OUT...";
  try{
   await signOut(auth);
-  window.location.href = "admin.html";
- }catch(error){
-  console.error(error);
-  message.textContent = "Logout failed. Please try again.";
-  logoutBtn.disabled = false;
-  logoutBtn.textContent = "LOGOUT";
+  window.location.href="admin.html";
+ }catch(e){
+  console.error(e);
+  message.textContent="Logout failed. Please try again.";
+  $("logoutBtn").disabled=false;
+  $("logoutBtn").textContent="LOGOUT";
  }
-
 });
-
 </script>
-
 </body>
 </html>
