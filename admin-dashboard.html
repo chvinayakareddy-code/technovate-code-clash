@@ -36,7 +36,18 @@ td{color:#d2e1ef}
 footer{text-align:center;padding:25px;color:#8299b1}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:auto;color:#65f5a4;background:#050b14;padding:15px;border-radius:8px;margin:15px 0;font-size:13px}
 .badge{display:inline-block;padding:5px 9px;border-radius:5px;background:#17344c;color:#9fdcff}
-@media(max-width:600px){main{padding:20px 12px}.panel{padding:15px}header{padding:15px}}
+.expand-btn{width:30px;height:30px;border:1px solid #31516c;border-radius:6px;background:#17344c;color:#42dfff;font-size:18px;font-weight:bold}
+.student-details{background:#0b1728;padding:12px;border-radius:8px;border:1px solid #244563}
+.question-entry{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:13px;margin:8px 0;background:#101e31;border:1px solid #294863;border-radius:7px}
+.question-info{line-height:1.8}
+.pagination-btn{padding:9px 14px;background:#17344c;color:#bcefff;border:1px solid #31516c;border-radius:6px}
+.pagination-btn.active{background:#087eae;color:white;border-color:#42dfff}
+@media(max-width:600px){
+ main{padding:20px 12px}
+ .panel{padding:15px}
+ header{padding:15px}
+ .question-entry{align-items:flex-start}
+}
 </style>
 </head>
 
@@ -166,17 +177,17 @@ Waiting for submissions...
 <table>
 <thead>
 <tr>
+<th></th>
 <th>Student Name</th>
 <th>Registration Number</th>
-<th>Question</th>
-<th>Language</th>
-<th>Status</th>
-<th>Code</th>
+<th>Questions Submitted</th>
 </tr>
 </thead>
 <tbody id="submissionList"></tbody>
 </table>
 </div>
+
+<div id="submissionPagination" class="controls"></div>
 
 <div id="codeViewer" class="question-card" style="display:none">
 <h3 id="codeTitle">Student Code</h3>
@@ -228,6 +239,12 @@ const questionTitle=$("questionTitle");
 const questionDescription=$("questionDescription");
 const testDuration=$("testDuration");
 const addQuestionBtn=$("addQuestionBtn");
+
+// SUBMISSION PAGINATION STATE
+
+let currentSubmissionPage=1;
+const studentsPerPage=10;
+const expandedStudents=new Set();
 
 onAuthStateChanged(auth,user=>{
 
@@ -824,32 +841,78 @@ function showQuestions(){
 
 // STUDENT SUBMISSIONS
 
-function showSubmissions(){
+function getGroupedStudents(){
 
- const list=$("submissionList");
+ const groups=new Map();
 
- list.innerHTML="";
+ allSubmissions.forEach(item=>{
 
- const sorted=[...allSubmissions].sort((a,b)=>{
+  const regNo=String(item.regNo||"").trim();
+  const name=String(item.name||"Unknown Student").trim();
 
-  const regA=String(a.regNo||"");
-  const regB=String(b.regNo||"");
+  // Registration number is the primary student identifier.
+  // Name is used only when registration number is unavailable.
+  const key=regNo
+   ? "reg:"+regNo
+   : "name:"+name;
 
-  if(regA!==regB)return regA.localeCompare(regB);
+  if(!groups.has(key)){
+   groups.set(key,{
+    key,
+    name,
+    regNo,
+    submissions:[]
+   });
+  }
 
-  return Number(a.questionIndex||0)-Number(b.questionIndex||0);
+  const student=groups.get(key);
+
+  if(!student.name||student.name==="Unknown Student"){
+   student.name=name;
+  }
+
+  student.submissions.push(item);
 
  });
 
- $("submissionMessage").textContent=
-  "Total saved submissions: "+sorted.length;
+ const students=[...groups.values()];
 
- if(!sorted.length){
+ students.forEach(student=>{
+  student.submissions.sort((a,b)=>
+   Number(a.questionIndex||0)-Number(b.questionIndex||0)
+  );
+ });
+
+ students.sort((a,b)=>
+  a.name.localeCompare(b.name)
+ );
+
+ return students;
+}
+
+function showSubmissions(){
+
+ const list=$("submissionList");
+ const pagination=$("submissionPagination");
+
+ list.innerHTML="";
+ pagination.innerHTML="";
+
+ const students=getGroupedStudents();
+
+ const totalStudents=students.length;
+ const totalSubmissions=allSubmissions.length;
+
+ $("submissionMessage").textContent=
+  "Total students: "+totalStudents+
+  " | Total saved submissions: "+totalSubmissions;
+
+ if(!totalStudents){
 
   const row=document.createElement("tr");
   const cell=document.createElement("td");
 
-  cell.colSpan=6;
+  cell.colSpan=4;
   cell.textContent="No student submissions available yet.";
 
   row.appendChild(cell);
@@ -858,79 +921,196 @@ function showSubmissions(){
   return;
  }
 
- sorted.forEach(item=>{
+ const totalPages=Math.ceil(totalStudents/studentsPerPage);
 
-  const row=document.createElement("tr");
+ if(currentSubmissionPage>totalPages){
+  currentSubmissionPage=totalPages;
+ }
 
-  const values=[
-   item.name||"-",
-   item.regNo||"-",
-   item.questionTitle||("Question "+(Number(item.questionIndex||0)+1)),
-   item.language||"-"
-  ];
+ const start=(currentSubmissionPage-1)*studentsPerPage;
+ const pageStudents=students.slice(start,start+studentsPerPage);
 
-  values.forEach(value=>{
+ pageStudents.forEach(student=>{
 
-   const td=document.createElement("td");
-   td.textContent=String(value);
-   row.appendChild(td);
+  const studentRow=document.createElement("tr");
 
-  });
+  const arrowCell=document.createElement("td");
+  const arrow=document.createElement("button");
 
-  const statusCell=document.createElement("td");
-  const status=document.createElement("span");
+  arrow.className="expand-btn";
+  arrow.textContent=expandedStudents.has(student.key)?"−":"+";
+  arrow.title="Show student answers";
 
-  status.className="badge";
+  arrowCell.appendChild(arrow);
+  studentRow.appendChild(arrowCell);
 
-  status.textContent=item.finalised===true
-   ?"Finalised"
-   :"Saved";
+  const nameCell=document.createElement("td");
+  nameCell.textContent=student.name||"-";
+  studentRow.appendChild(nameCell);
 
-  statusCell.appendChild(status);
-  row.appendChild(statusCell);
+  const regCell=document.createElement("td");
+  regCell.textContent=student.regNo||"-";
+  studentRow.appendChild(regCell);
 
-  const actionCell=document.createElement("td");
-  const viewButton=document.createElement("button");
+  const countCell=document.createElement("td");
+  countCell.textContent=
+   student.submissions.length+" question(s)";
+  studentRow.appendChild(countCell);
 
-  viewButton.className="secondary";
-  viewButton.textContent="VIEW CODE";
+  list.appendChild(studentRow);
 
-  viewButton.addEventListener("click",()=>{
+  const detailsRow=document.createElement("tr");
+  const detailsCell=document.createElement("td");
 
-   $("codeTitle").textContent=
-    (item.name||"Student")+
-    " | "+
-    (item.questionTitle||"Question")+
-    " | "+
-    (item.language||"");
+  detailsCell.colSpan=4;
 
-   $("codeContent").textContent=
-    item.code||"No code found.";
+  const detailsBox=document.createElement("div");
+  detailsBox.className="student-details";
 
-   $("codeViewer").style.display="block";
+  const detailsHeading=document.createElement("h3");
+  detailsHeading.textContent=
+   student.name+" - Submitted Answers";
+  detailsBox.appendChild(detailsHeading);
 
-   $("codeViewer").scrollIntoView({
-    behavior:"smooth",
-    block:"start"
+  student.submissions.forEach(item=>{
+
+   const questionBox=document.createElement("div");
+   questionBox.className="question-entry";
+
+   const info=document.createElement("div");
+   info.className="question-info";
+
+   const questionNumber=Number(item.questionIndex||0)+1;
+
+   const questionName=item.questionTitle||
+    "Question "+questionNumber;
+
+   const questionHeading=document.createElement("strong");
+   questionHeading.textContent=
+    "Question "+questionNumber+": "+questionName;
+
+   const languageText=document.createElement("p");
+   languageText.textContent=
+    "Language: "+(item.language||"-");
+
+   const statusText=document.createElement("p");
+   statusText.textContent=
+    "Status: "+(item.finalised===true?"Finalised":"Saved");
+
+   info.append(questionHeading,languageText,statusText);
+
+   const viewButton=document.createElement("button");
+   viewButton.className="secondary";
+   viewButton.textContent="VIEW CODE";
+
+   viewButton.addEventListener("click",()=>{
+
+    $("codeTitle").textContent=
+     student.name+
+     " | Question "+questionNumber+
+     " | "+(item.language||"");
+
+    $("codeContent").textContent=
+     item.code||"No code found.";
+
+    $("codeViewer").style.display="block";
+
+    $("codeViewer").scrollIntoView({
+     behavior:"smooth",
+     block:"start"
+    });
+
    });
 
+   questionBox.append(info,viewButton);
+   detailsBox.appendChild(questionBox);
+
   });
 
-  actionCell.appendChild(viewButton);
-  row.appendChild(actionCell);
+  detailsCell.appendChild(detailsBox);
+  detailsRow.appendChild(detailsCell);
 
-  list.appendChild(row);
+  detailsRow.style.display=
+   expandedStudents.has(student.key)?"table-row":"none";
+
+  list.appendChild(detailsRow);
+
+  arrow.addEventListener("click",()=>{
+
+   if(expandedStudents.has(student.key)){
+    expandedStudents.delete(student.key);
+   }else{
+    expandedStudents.add(student.key);
+   }
+
+   showSubmissions();
+
+  });
 
  });
+
+ // PAGINATION
+
+ if(totalPages>1){
+
+  const previous=document.createElement("button");
+  previous.className="pagination-btn";
+  previous.textContent="PREVIOUS";
+  previous.disabled=currentSubmissionPage===1;
+
+  previous.addEventListener("click",()=>{
+   currentSubmissionPage--;
+   showSubmissions();
+  });
+
+  pagination.appendChild(previous);
+
+  for(let page=1;page<=totalPages;page++){
+
+   const pageButton=document.createElement("button");
+
+   pageButton.className=
+    "pagination-btn"+
+    (page===currentSubmissionPage?" active":"");
+
+   pageButton.textContent=String(page);
+
+   pageButton.addEventListener("click",()=>{
+    currentSubmissionPage=page;
+    showSubmissions();
+   });
+
+   pagination.appendChild(pageButton);
+
+  }
+
+  const next=document.createElement("button");
+  next.className="pagination-btn";
+  next.textContent="NEXT";
+  next.disabled=currentSubmissionPage===totalPages;
+
+  next.addEventListener("click",()=>{
+   currentSubmissionPage++;
+   showSubmissions();
+  });
+
+  pagination.appendChild(next);
+
+ }
 
 }
 
 $("refreshSubmissionsBtn").addEventListener("click",()=>{
 
+ currentSubmissionPage=1;
  showSubmissions();
 
  $("submissionMessage").textContent=
-  "Showing latest submissions: "+allSubmissions.length;
+  "Showing latest submissions: "+
+  allSubmissions.length+
+  " submissions from "+
+  getGroupedStudents().length+
+  " students.";
 
 });
 
