@@ -32,7 +32,7 @@ th,td{padding:14px;text-align:left;border-bottom:1px solid #293d55;font-size:13p
 th{color:#42dfff;background:#14263b}
 td{color:#d2e1ef}
 .status,.question-card{padding:16px;margin-top:12px;background:#081321;border:1px solid #31516c;border-radius:8px}
-#message,#questionMessage{margin-top:18px;color:#9fdcff;line-height:1.6}
+#message,#questionMessage,#evaluationMessage{margin-top:18px;color:#9fdcff;line-height:1.6}
 footer{text-align:center;padding:25px;color:#8299b1}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:auto;color:#65f5a4;background:#050b14;padding:15px;border-radius:8px;margin:15px 0;font-size:13px}
 .badge{display:inline-block;padding:5px 9px;border-radius:5px;background:#17344c;color:#9fdcff}
@@ -43,6 +43,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:auto;color:#65f5a4;ba
 .pagination-btn{padding:9px 14px;background:#17344c;color:#bcefff;border:1px solid #31516c;border-radius:6px}
 .pagination-btn.active{background:#087eae;color:white;border-color:#42dfff}
 .pagination-info{color:#9eb5ce;font-size:13px;margin-top:12px}
+.help{font-size:13px;color:#9eb5ce;line-height:1.6;margin-top:7px}
+.success{color:#65f5a4}
+.error{color:#ff9cac}
 @media(max-width:600px){
  main{padding:20px 12px}
  .panel{padding:15px}
@@ -78,7 +81,6 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:auto;color:#65f5a4;ba
 
 <section class="panel">
 <h2>Event Registrations</h2>
-
 <div class="controls">
 <select id="eventFilter">
 <option value="All">All Events</option>
@@ -90,24 +92,15 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:auto;color:#65f5a4;ba
 </select>
 <button class="download" id="downloadBtn">DOWNLOAD EXCEL</button>
 </div>
-
 <div id="message">Loading registrations...</div>
-
 <div class="table-wrap">
 <table>
 <thead>
-<tr>
-<th>Event</th>
-<th>Team / Student</th>
-<th>Game</th>
-<th>Members</th>
-<th>Details</th>
-</tr>
+<tr><th>Event</th><th>Team / Student</th><th>Game</th><th>Members</th><th>Details</th></tr>
 </thead>
 <tbody id="registrationList"></tbody>
 </table>
 </div>
-
 <div id="registrationPagination" class="controls"></div>
 <div id="registrationPageInfo" class="pagination-info"></div>
 </section>
@@ -132,13 +125,22 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:auto;color:#65f5a4;ba
 </div>
 
 <div style="margin-top:25px;border-top:1px solid #31516c;padding-top:20px">
-<h2>Add Coding Question</h2>
+<h2>Add / Edit Coding Question</h2>
 
 <label>Question Title</label>
 <input type="text" id="questionTitle" placeholder="Enter question title">
 
 <label>Question Description</label>
 <textarea id="questionDescription" rows="5" placeholder="Enter complete coding problem description"></textarea>
+
+<label>Question Marks</label>
+<input type="number" id="questionMarks" min="1" max="100" value="10">
+
+<label>Test Cases (JSON)</label>
+<textarea id="questionTestCases" rows="8" placeholder='[{"input":"5","expected_output":"5","hidden":false},{"input":"10","expected_output":"10","hidden":true}]'></textarea>
+<p class="help">
+Test case format: input, expected_output, hidden. Each test case must contain the correct expected output for your question. Do not use the example outputs unless they are correct for your question.
+</p>
 
 <label>Supported Languages</label>
 <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px">
@@ -152,7 +154,6 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:auto;color:#65f5a4;ba
 <button class="primary" id="addQuestionBtn">ADD QUESTION</button>
 <button class="secondary" id="cancelEditBtn" style="display:none">CANCEL EDIT</button>
 </div>
-
 <div id="questionMessage"></div>
 </div>
 
@@ -163,35 +164,53 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:auto;color:#65f5a4;ba
 </section>
 
 <section class="panel">
-<h2>Student Coding Submissions</h2>
-<p style="color:#9eb5ce;margin-top:8px">
-Live student answers from Firestore.
+<h2>Automatic Code Evaluation</h2>
+<p class="help">
+Stop the test before evaluation. Make sure every question has marks and valid test cases. Evaluation is processed in batches.
 </p>
-
-<div class="controls">
-<button class="download" id="refreshSubmissionsBtn">REFRESH SUBMISSIONS</button>
+<div class="actions">
+<button class="primary" id="evaluateBtn">EVALUATE NEXT BATCH</button>
+<button class="secondary" id="refreshLeaderboardBtn">REFRESH LEADERBOARD</button>
 </div>
+<div id="evaluationMessage" class="status">Evaluation not started.</div>
 
-<div id="submissionMessage" class="status">
-Waiting for submissions...
-</div>
-
+<div style="margin-top:25px">
+<h2>Leaderboard</h2>
 <div class="table-wrap">
 <table>
 <thead>
 <tr>
-<th></th>
-<th>Student Name</th>
+<th>Rank</th>
+<th>Student</th>
 <th>Registration Number</th>
-<th>Questions Submitted</th>
+<th>Total Marks</th>
+<th>Evaluated Questions</th>
 </tr>
+</thead>
+<tbody id="leaderboardList">
+<tr><td colspan="5">No evaluated submissions yet.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="panel">
+<h2>Student Coding Submissions</h2>
+<p style="color:#9eb5ce;margin-top:8px">Live student answers from Firestore.</p>
+<div class="controls">
+<button class="download" id="refreshSubmissionsBtn">REFRESH SUBMISSIONS</button>
+</div>
+<div id="submissionMessage" class="status">Waiting for submissions...</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th></th><th>Student Name</th><th>Registration Number</th><th>Questions Submitted</th></tr>
 </thead>
 <tbody id="submissionList"></tbody>
 </table>
 </div>
-
 <div id="submissionPagination" class="controls"></div>
-
 <div id="codeViewer" class="question-card" style="display:none">
 <h3 id="codeTitle">Student Code</h3>
 <pre id="codeContent"></pre>
@@ -215,6 +234,8 @@ import {
  collection,onSnapshot,addDoc,serverTimestamp,
  doc,setDoc,updateDoc,deleteDoc,Timestamp
 } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
+
+const WORKER_URL="https://technovate-api.chvinayakareddy.workers.dev";
 
 const events=[
  "Code Clash",
@@ -240,16 +261,13 @@ const questionList=$("questionList");
 const questionMessage=$("questionMessage");
 const questionTitle=$("questionTitle");
 const questionDescription=$("questionDescription");
+const questionMarks=$("questionMarks");
+const questionTestCases=$("questionTestCases");
 const testDuration=$("testDuration");
 const addQuestionBtn=$("addQuestionBtn");
 
-// REGISTRATION PAGINATION
-
 let currentRegistrationPage=1;
 const registrationsPerPage=10;
-
-// SUBMISSION PAGINATION
-
 let currentSubmissionPage=1;
 const studentsPerPage=10;
 const expandedStudents=new Set();
@@ -264,8 +282,6 @@ onAuthStateChanged(auth,user=>{
  if(authReady)return;
  authReady=true;
 
- // REGISTRATIONS
-
  onSnapshot(collection(db,"registrations"),snapshot=>{
   allRegistrations=snapshot.docs.map(d=>({id:d.id,...d.data()}));
   updateDashboard();
@@ -273,8 +289,6 @@ onAuthStateChanged(auth,user=>{
   console.error(error);
   message.textContent="Unable to load registrations.";
  });
-
- // CODING QUESTIONS
 
  onSnapshot(collection(db,"codingQuestions"),snapshot=>{
   allQuestions=snapshot.docs.map(d=>({id:d.id,...d.data()}));
@@ -284,37 +298,21 @@ onAuthStateChanged(auth,user=>{
   questionList.textContent="Unable to load questions.";
  });
 
- // TEST SETTINGS
-
  onSnapshot(doc(db,"testSettings","codeClash"),snapshot=>{
-  testSettings=snapshot.exists()
-   ? snapshot.data()
-   : {enabled:false,duration:60};
-
+  testSettings=snapshot.exists()?snapshot.data():{enabled:false,duration:60};
   updateTestStatus();
  },error=>{
   console.error(error);
   $("testStatus").textContent="Unable to load settings";
  });
 
- // STUDENT SUBMISSIONS
-
  onSnapshot(collection(db,"codeClashSubmissions"),snapshot=>{
-
-  allSubmissions=snapshot.docs.map(d=>({
-   id:d.id,
-   ...d.data()
-  }));
-
+  allSubmissions=snapshot.docs.map(d=>({id:d.id,...d.data()}));
   showSubmissions();
-
+  renderLeaderboard();
  },error=>{
-
   console.error("Submission loading error:",error);
-
-  $("submissionMessage").textContent=
-   "Unable to load submissions. Check Firestore Rules and admin permissions.";
-
+  $("submissionMessage").textContent="Unable to load submissions. Check Firestore Rules and admin permissions.";
  });
 
 });
@@ -322,83 +320,45 @@ onAuthStateChanged(auth,user=>{
 // REGISTRATION DASHBOARD
 
 function updateDashboard(){
-
  $("totalCount").textContent=allRegistrations.length;
-
- $("codeCount").textContent=
-  allRegistrations.filter(r=>r.event==="Code Clash").length;
-
- $("teamCount").textContent=
-  allRegistrations.filter(r=>
-   events.includes(r.event)&&
-   r.event!=="Code Clash"&&
-   r.event!=="E-Sports"
-  ).length;
-
- $("esportsCount").textContent=
-  allRegistrations.filter(r=>r.event==="E-Sports").length;
-
+ $("codeCount").textContent=allRegistrations.filter(r=>r.event==="Code Clash").length;
+ $("teamCount").textContent=allRegistrations.filter(r=>events.includes(r.event)&&r.event!=="Code Clash"&&r.event!=="E-Sports").length;
+ $("esportsCount").textContent=allRegistrations.filter(r=>r.event==="E-Sports").length;
  showRegistrations();
 }
 
 function showRegistrations(){
 
  registrationList.innerHTML="";
-
  const pagination=$("registrationPagination");
  const pageInfo=$("registrationPageInfo");
-
  pagination.innerHTML="";
  pageInfo.textContent="";
 
  const selected=eventFilter.value;
-
- const filtered=allRegistrations.filter(r=>
-  selected==="All"||r.event===selected
- );
+ const filtered=allRegistrations.filter(r=>selected==="All"||r.event===selected);
 
  if(!filtered.length){
-
   message.textContent="No registrations found.";
   currentRegistrationPage=1;
   return;
  }
 
- const totalPages=Math.ceil(
-  filtered.length/registrationsPerPage
- );
-
- if(currentRegistrationPage>totalPages){
-  currentRegistrationPage=totalPages;
- }
+ const totalPages=Math.ceil(filtered.length/registrationsPerPage);
+ if(currentRegistrationPage>totalPages)currentRegistrationPage=totalPages;
 
  const start=(currentRegistrationPage-1)*registrationsPerPage;
+ const pageRecords=filtered.slice(start,start+registrationsPerPage);
 
- const pageRecords=filtered.slice(
-  start,start+registrationsPerPage
- );
-
- message.textContent=
-  "Showing "+(start+1)+" to "+
-  Math.min(start+registrationsPerPage,filtered.length)+
-  " of "+filtered.length+" registrations.";
+ message.textContent="Showing "+(start+1)+" to "+Math.min(start+registrationsPerPage,filtered.length)+" of "+filtered.length+" registrations.";
 
  pageRecords.forEach(record=>{
 
   const isCode=record.event==="Code Clash";
-
-  const members=isCode
-   ? [record]
-   : (Array.isArray(record.members)?record.members:[]);
-
+  const members=isCode?[record]:(Array.isArray(record.members)?record.members:[]);
   const row=document.createElement("tr");
 
-  [
-   record.event||"",
-   record.teamName||record.name||"Individual",
-   record.game||"-",
-   isCode?"1 Student":members.length+" Members"
-  ].forEach(value=>{
+  [record.event||"",record.teamName||record.name||"Individual",record.game||"-",isCode?"1 Student":members.length+" Members"].forEach(value=>{
    const td=document.createElement("td");
    td.textContent=value;
    row.appendChild(td);
@@ -406,47 +366,30 @@ function showRegistrations(){
 
   const actionCell=document.createElement("td");
   const view=document.createElement("button");
-
   view.className="secondary";
   view.textContent="View Details";
-
   actionCell.appendChild(view);
   row.appendChild(actionCell);
   registrationList.appendChild(row);
 
   const detailRow=document.createElement("tr");
   detailRow.style.display="none";
-
   const detailCell=document.createElement("td");
   detailCell.colSpan=5;
 
   members.forEach((member,i)=>{
-
    const box=document.createElement("div");
    box.className="question-card";
-
    const heading=document.createElement("h3");
-
-   heading.textContent=isCode
-    ?"Student Details"
-    :"Member "+(i+1)+(i===0?" (Team Leader)":"");
-
+   heading.textContent=isCode?"Student Details":"Member "+(i+1)+(i===0?" (Team Leader)":"");
    box.appendChild(heading);
 
-   [["Full Name",member.name],
-    ["Registration Number",member.regNo],
-    ["Branch",member.branch],
-    ["Email",member.email]
-   ].forEach(([label,value])=>{
-
+   [["Full Name",member.name],["Registration Number",member.regNo],["Branch",member.branch],["Email",member.email]].forEach(([label,value])=>{
     const p=document.createElement("p");
     p.textContent=label+": "+(value||"-");
     box.appendChild(p);
-
    });
-
    detailCell.appendChild(box);
-
   });
 
   detailRow.appendChild(detailCell);
@@ -457,59 +400,33 @@ function showRegistrations(){
    detailRow.style.display=open?"none":"table-row";
    view.textContent=open?"View Details":"Hide Details";
   });
-
  });
 
- pageInfo.textContent=
-  "Page "+currentRegistrationPage+" of "+totalPages;
+ pageInfo.textContent="Page "+currentRegistrationPage+" of "+totalPages;
 
  if(totalPages>1){
-
   const previous=document.createElement("button");
   previous.className="pagination-btn";
   previous.textContent="PREVIOUS";
   previous.disabled=currentRegistrationPage===1;
-
-  previous.addEventListener("click",()=>{
-   currentRegistrationPage--;
-   showRegistrations();
-  });
-
+  previous.addEventListener("click",()=>{currentRegistrationPage--;showRegistrations();});
   pagination.appendChild(previous);
 
   for(let page=1;page<=totalPages;page++){
-
    const button=document.createElement("button");
-
-   button.className=
-    "pagination-btn"+
-    (page===currentRegistrationPage?" active":"");
-
+   button.className="pagination-btn"+(page===currentRegistrationPage?" active":"");
    button.textContent=String(page);
-
-   button.addEventListener("click",()=>{
-    currentRegistrationPage=page;
-    showRegistrations();
-   });
-
+   button.addEventListener("click",()=>{currentRegistrationPage=page;showRegistrations();});
    pagination.appendChild(button);
-
   }
 
   const next=document.createElement("button");
   next.className="pagination-btn";
   next.textContent="NEXT";
   next.disabled=currentRegistrationPage===totalPages;
-
-  next.addEventListener("click",()=>{
-   currentRegistrationPage++;
-   showRegistrations();
-  });
-
+  next.addEventListener("click",()=>{currentRegistrationPage++;showRegistrations();});
   pagination.appendChild(next);
-
  }
-
 }
 
 eventFilter.addEventListener("change",()=>{
@@ -522,23 +439,12 @@ eventFilter.addEventListener("change",()=>{
 $("downloadBtn").addEventListener("click",()=>{
 
  const selected=eventFilter.value;
+ const filtered=allRegistrations.filter(r=>selected==="All"||r.event===selected);
 
- const filtered=allRegistrations.filter(r=>
-  selected==="All"||r.event===selected
- );
-
- if(!filtered.length){
-  message.textContent="No records available.";
-  return;
- }
-
- if(typeof XLSX==="undefined"){
-  message.textContent="Excel library could not load.";
-  return;
- }
+ if(!filtered.length){message.textContent="No records available.";return;}
+ if(typeof XLSX==="undefined"){message.textContent="Excel library could not load.";return;}
 
  const workbook=XLSX.utils.book_new();
-
  const eventNames=selected==="All"?events:[selected];
 
  eventNames.forEach(eventName=>{
@@ -549,70 +455,29 @@ $("downloadBtn").addEventListener("click",()=>{
   let rows=[];
 
   if(eventName==="Code Clash"){
-
-   rows=[
-    ["CODE CLASH REGISTRATIONS"],
-    ["Student No","Student Name","Registration Number","Branch","Email"]
-   ];
-
-   records.forEach((r,i)=>{
-    rows.push([
-     "Student "+(i+1),
-     r.name||"",
-     r.regNo||"",
-     r.branch||"",
-     r.email||""
-    ]);
-   });
-
+   rows=[["CODE CLASH REGISTRATIONS"],["Student No","Student Name","Registration Number","Branch","Email"]];
+   records.forEach((r,i)=>rows.push(["Student "+(i+1),r.name||"",r.regNo||"",r.branch||"",r.email||""]));
   }else{
-
    const header=["TEAM"];
-
-   for(let i=1;i<=4;i++){
-    header.push("MEMBER "+i,"Name","Registration Number","Branch","Email");
-   }
-
+   for(let i=1;i<=4;i++)header.push("MEMBER "+i,"Name","Registration Number","Branch","Email");
    rows.push([eventName.toUpperCase()+" REGISTRATIONS"]);
    rows.push(header);
-
    records.forEach((r,i)=>{
-
     const members=Array.isArray(r.members)?r.members:[];
     const row=["TEAM "+(i+1)];
-
     for(let j=0;j<4;j++){
-
      const m=members[j]||{};
-
-     row.push(
-      j<members.length?"MEMBER "+(j+1):"",
-      m.name||"",
-      m.regNo||"",
-      m.branch||"",
-      m.email||""
-     );
-
+     row.push(j<members.length?"MEMBER "+(j+1):"",m.name||"",m.regNo||"",m.branch||"",m.email||"");
     }
-
     rows.push(row);
    });
   }
 
-  const ws=XLSX.utils.aoa_to_sheet(rows);
-
-  XLSX.utils.book_append_sheet(
-   workbook,ws,eventName.substring(0,31)
-  );
-
+  XLSX.utils.book_append_sheet(workbook,XLSX.utils.aoa_to_sheet(rows),eventName.substring(0,31));
  });
 
- const filename=selected==="All"
-  ?"TECHNOVATE_All_Registrations.xlsx"
-  :selected.replace(/[^a-z0-9]/gi,"_")+".xlsx";
-
+ const filename=selected==="All"?"TECHNOVATE_All_Registrations.xlsx":selected.replace(/[^a-z0-9]/gi,"_")+".xlsx";
  XLSX.writeFile(workbook,filename);
-
  message.textContent="Excel downloaded successfully.";
 });
 
@@ -621,33 +486,20 @@ $("downloadBtn").addEventListener("click",()=>{
 function updateTestStatus(){
 
  const enabled=testSettings.enabled===true;
-
  $("testStatus").textContent=enabled?"RUNNING":"STOPPED";
-
  $("testStatus").style.color=enabled?"#65f5a4":"#ff9cac";
-
- $("currentDuration").textContent=
-  (testSettings.duration||60)+" minutes";
-
+ $("currentDuration").textContent=(testSettings.duration||60)+" minutes";
  testDuration.value=testSettings.duration||60;
 
  const deadline=testSettings.endAt;
-
- if(deadline&&typeof deadline.toDate==="function"){
-  $("testDeadline").textContent=
-   deadline.toDate().toLocaleString("en-IN");
- }else{
-  $("testDeadline").textContent="Not started";
- }
+ $("testDeadline").textContent=deadline&&typeof deadline.toDate==="function"?deadline.toDate().toLocaleString("en-IN"):"Not started";
 }
 
 $("saveSettingsBtn").addEventListener("click",async()=>{
 
  const duration=Number(testDuration.value);
-
  if(!Number.isInteger(duration)||duration<1||duration>300){
-  questionMessage.textContent=
-   "Enter a duration between 1 and 300 minutes.";
+  questionMessage.textContent="Enter a duration between 1 and 300 minutes.";
   return;
  }
 
@@ -655,203 +507,150 @@ $("saveSettingsBtn").addEventListener("click",async()=>{
  button.disabled=true;
 
  try{
-
   await setDoc(doc(db,"testSettings","codeClash"),{
    enabled:testSettings.enabled===true,
    duration,
    updatedAt:serverTimestamp()
   },{merge:true});
-
   questionMessage.textContent="Test duration saved.";
-
  }catch(e){
-
   console.error(e);
-  questionMessage.textContent=
-   "Could not save settings. Check Firestore Rules.";
-
+  questionMessage.textContent="Could not save settings. Check Firestore Rules.";
  }finally{
   button.disabled=false;
  }
-
 });
 
 async function setTestStatus(enabled){
 
  const duration=Number(testDuration.value);
-
  if(enabled&&(!Number.isInteger(duration)||duration<1||duration>300)){
-  questionMessage.textContent=
-   "Enter a duration between 1 and 300 minutes.";
+  questionMessage.textContent="Enter a duration between 1 and 300 minutes.";
   return;
  }
 
- const buttons=[
-  $("startTestBtn"),
-  $("stopTestBtn"),
-  $("saveSettingsBtn"),
-  $("resetTimeBtn")
- ];
-
+ const buttons=[$("startTestBtn"),$("stopTestBtn"),$("saveSettingsBtn"),$("resetTimeBtn")];
  buttons.forEach(b=>b.disabled=true);
 
  try{
-
   const now=Date.now();
-
-  const settings={
-   enabled,
-   duration:duration||Number(testSettings.duration)||60,
-   updatedAt:serverTimestamp()
-  };
+  const settings={enabled,duration:duration||Number(testSettings.duration)||60,updatedAt:serverTimestamp()};
 
   if(enabled){
-
    settings.startAt=Timestamp.fromDate(new Date(now));
-
-   settings.endAt=Timestamp.fromDate(
-    new Date(now+(duration*60*1000))
-   );
-
+   settings.endAt=Timestamp.fromDate(new Date(now+duration*60*1000));
   }else{
-
    settings.endAt=Timestamp.fromDate(new Date(now));
-
   }
 
-  await setDoc(
-   doc(db,"testSettings","codeClash"),
-   settings,
-   {merge:true}
-  );
-
-  questionMessage.textContent=enabled
-   ?"Test started. Common deadline saved."
-   :"Test stopped. Students will be locked when their status refreshes.";
-
+  await setDoc(doc(db,"testSettings","codeClash"),settings,{merge:true});
+  questionMessage.textContent=enabled?"Test started. Common deadline saved.":"Test stopped. Students will be locked when their status refreshes.";
  }catch(e){
-
   console.error(e);
-  questionMessage.textContent=
-   "Unable to update test status. Check Firestore Rules.";
-
+  questionMessage.textContent="Unable to update test status. Check Firestore Rules.";
  }finally{
-
   buttons.forEach(b=>b.disabled=false);
-
  }
-
 }
 
 $("startTestBtn").addEventListener("click",()=>{
-
- if(testSettings.enabled===true){
-  questionMessage.textContent="Test is already running.";
-  return;
- }
-
+ if(testSettings.enabled===true){questionMessage.textContent="Test is already running.";return;}
  if(!confirm("Are you sure you want to start the test?"))return;
-
  setTestStatus(true);
 });
 
 $("stopTestBtn").addEventListener("click",()=>{
-
- if(testSettings.enabled!==true){
-  questionMessage.textContent="Test is already stopped.";
-  return;
- }
-
+ if(testSettings.enabled!==true){questionMessage.textContent="Test is already stopped.";return;}
  if(!confirm("Are you sure you want to stop the test?"))return;
-
  setTestStatus(false);
 });
-
-// RESET TIME
 
 $("resetTimeBtn").addEventListener("click",async()=>{
 
  const duration=Number(testDuration.value);
-
  if(!Number.isInteger(duration)||duration<1||duration>300){
-  questionMessage.textContent=
-   "Enter a duration between 1 and 300 minutes.";
+  questionMessage.textContent="Enter a duration between 1 and 300 minutes.";
   return;
  }
 
- if(!confirm(
-  "Reset the timer to "+duration+
-  " minutes and start the test again?"
- ))return;
+ if(!confirm("Reset the timer to "+duration+" minutes and start the test again?"))return;
 
- const buttons=[
-  $("startTestBtn"),
-  $("stopTestBtn"),
-  $("saveSettingsBtn"),
-  $("resetTimeBtn")
- ];
-
+ const buttons=[$("startTestBtn"),$("stopTestBtn"),$("saveSettingsBtn"),$("resetTimeBtn")];
  buttons.forEach(b=>b.disabled=true);
 
  try{
-
   const now=Date.now();
-
-  await setDoc(
-   doc(db,"testSettings","codeClash"),
-   {
-    enabled:true,
-    duration:duration,
-    startAt:Timestamp.fromDate(new Date(now)),
-    endAt:Timestamp.fromDate(
-     new Date(now+duration*60*1000)
-    ),
-    updatedAt:serverTimestamp()
-   },
-   {merge:true}
-  );
-
-  questionMessage.textContent=
-   "Timer reset successfully. Test is running again.";
-
+  await setDoc(doc(db,"testSettings","codeClash"),{
+   enabled:true,
+   duration,
+   startAt:Timestamp.fromDate(new Date(now)),
+   endAt:Timestamp.fromDate(new Date(now+duration*60*1000)),
+   updatedAt:serverTimestamp()
+  },{merge:true});
+  questionMessage.textContent="Timer reset successfully. Test is running again.";
  }catch(error){
-
   console.error(error);
-
-  questionMessage.textContent=
-   "Unable to reset timer. Check Firestore permissions.";
-
+  questionMessage.textContent="Unable to reset timer. Check Firestore permissions.";
  }finally{
-
   buttons.forEach(b=>b.disabled=false);
-
  }
-
 });
 
 // CODING QUESTIONS
 
 function getSelectedLanguages(){
-
- return [...document.querySelectorAll(".language:checked")]
-  .map(el=>el.value);
-
+ return [...document.querySelectorAll(".language:checked")].map(el=>el.value);
 }
 
 function resetQuestionForm(){
 
  questionTitle.value="";
  questionDescription.value="";
+ questionMarks.value="10";
+ questionTestCases.value="";
 
- document.querySelectorAll(".language").forEach(el=>{
-  el.checked=true;
- });
+ document.querySelectorAll(".language").forEach(el=>el.checked=true);
 
  editingQuestionId=null;
-
  addQuestionBtn.textContent="ADD QUESTION";
-
  $("cancelEditBtn").style.display="none";
+}
+
+function parseTestCases(){
+
+ let cases;
+ try{
+  cases=JSON.parse(questionTestCases.value);
+ }catch(e){
+  throw new Error("Test Cases JSON format correct ga ledu.");
+ }
+
+ if(!Array.isArray(cases)||cases.length===0){
+  throw new Error("At least one test case enter cheyyali.");
+ }
+
+ if(cases.length>32){
+  throw new Error("Maximum 32 test cases allowed per question.");
+ }
+
+ for(let i=0;i<cases.length;i++){
+  const item=cases[i];
+  if(!item||typeof item!=="object"||Array.isArray(item)){
+   throw new Error("Test case "+(i+1)+" invalid.");
+  }
+  if(typeof item.input!=="string"||typeof item.expected_output!=="string"){
+   throw new Error("Test case "+(i+1)+": input and expected_output must be strings.");
+  }
+  if(item.hidden!==undefined&&typeof item.hidden!=="boolean"){
+   throw new Error("Test case "+(i+1)+": hidden must be true or false.");
+  }
+ }
+
+ return cases.map(item=>({
+  input:item.input,
+  expected_output:item.expected_output,
+  hidden:item.hidden===true
+ }));
 }
 
 addQuestionBtn.addEventListener("click",async()=>{
@@ -859,58 +658,53 @@ addQuestionBtn.addEventListener("click",async()=>{
  const title=questionTitle.value.trim();
  const description=questionDescription.value.trim();
  const languages=getSelectedLanguages();
+ const marks=Number(questionMarks.value);
 
  if(!title||!description||!languages.length){
-  questionMessage.textContent=
-   "Enter a title, description and select at least one language.";
+  questionMessage.textContent="Enter a title, description and select at least one language.";
+  return;
+ }
+
+ if(!Number.isInteger(marks)||marks<1||marks>100){
+  questionMessage.textContent="Marks must be between 1 and 100.";
+  return;
+ }
+
+ let testCases;
+ try{
+  testCases=parseTestCases();
+ }catch(error){
+  questionMessage.textContent=error.message;
   return;
  }
 
  addQuestionBtn.disabled=true;
 
  try{
-
   const data={
    title,
    description,
    languages,
+   marks,
+   testCases,
    updatedAt:serverTimestamp()
   };
 
   if(editingQuestionId){
-
-   await updateDoc(
-    doc(db,"codingQuestions",editingQuestionId),
-    data
-   );
-
+   await updateDoc(doc(db,"codingQuestions",editingQuestionId),data);
    questionMessage.textContent="Question updated.";
-
   }else{
-
-   await addDoc(collection(db,"codingQuestions"),{
-    ...data,
-    createdAt:serverTimestamp()
-   });
-
+   await addDoc(collection(db,"codingQuestions"),{...data,createdAt:serverTimestamp()});
    questionMessage.textContent="Question added successfully.";
-
   }
 
   resetQuestionForm();
-
  }catch(e){
-
   console.error(e);
-  questionMessage.textContent=
-   "Unable to save question. Check Firestore Rules.";
-
+  questionMessage.textContent="Unable to save question. Check Firestore Rules.";
  }finally{
-
   addQuestionBtn.disabled=false;
-
  }
-
 });
 
 $("cancelEditBtn").addEventListener("click",resetQuestionForm);
@@ -941,6 +735,14 @@ function showQuestions(){
   langs.textContent="Languages: "+(q.languages||[]).join(", ");
   card.appendChild(langs);
 
+  const marks=document.createElement("p");
+  marks.textContent="Marks: "+(q.marks||"Not set");
+  card.appendChild(marks);
+
+  const tests=document.createElement("p");
+  tests.textContent="Test Cases: "+(Array.isArray(q.testCases)?q.testCases.length:0);
+  card.appendChild(tests);
+
   const actions=document.createElement("div");
   actions.className="actions";
 
@@ -949,10 +751,11 @@ function showQuestions(){
   edit.textContent="EDIT";
 
   edit.addEventListener("click",()=>{
-
    editingQuestionId=q.id;
    questionTitle.value=q.title||"";
    questionDescription.value=q.description||"";
+   questionMarks.value=q.marks||10;
+   questionTestCases.value=JSON.stringify(q.testCases||[],null,2);
 
    document.querySelectorAll(".language").forEach(el=>{
     el.checked=(q.languages||[]).includes(el.value);
@@ -960,9 +763,7 @@ function showQuestions(){
 
    addQuestionBtn.textContent="UPDATE QUESTION";
    $("cancelEditBtn").style.display="inline-block";
-
    $("codingTestPanel").scrollIntoView({behavior:"smooth"});
-
   });
 
   const remove=document.createElement("button");
@@ -970,30 +771,180 @@ function showQuestions(){
   remove.textContent="DELETE";
 
   remove.addEventListener("click",async()=>{
-
    if(!confirm("Delete this question?"))return;
-
    try{
-
     await deleteDoc(doc(db,"codingQuestions",q.id));
     questionMessage.textContent="Question deleted.";
-
    }catch(e){
-
     console.error(e);
     questionMessage.textContent="Unable to delete question.";
-
    }
-
   });
 
   actions.append(edit,remove);
   card.appendChild(actions);
   questionList.appendChild(card);
+ });
+}
 
+// AUTOMATIC EVALUATION
+
+$("evaluateBtn").addEventListener("click",async()=>{
+
+ const button=$("evaluateBtn");
+ const output=$("evaluationMessage");
+
+ if(testSettings.enabled===true){
+  output.textContent="First STOP the test, then start evaluation.";
+  return;
+ }
+
+ if(!allSubmissions.length){
+  output.textContent="No student submissions found.";
+  return;
+ }
+
+ const missing=allQuestions.filter(q=>
+  !Number.isFinite(Number(q.marks))||
+  Number(q.marks)<=0||
+  !Array.isArray(q.testCases)||
+  q.testCases.length===0
+ );
+
+ if(missing.length){
+  output.textContent="Evaluation stopped. Add marks and test cases to every question first.";
+  return;
+ }
+
+ if(!confirm("Evaluate the next batch of student submissions?")){
+  return;
+ }
+
+ button.disabled=true;
+ button.textContent="EVALUATING...";
+ output.textContent="Connecting to evaluation service...";
+
+ try{
+
+  if(!auth.currentUser){
+   throw new Error("Admin login session not found. Login again.");
+  }
+
+  const idToken=await auth.currentUser.getIdToken();
+  const apiKey=auth.app.options.apiKey;
+
+  const response=await fetch(WORKER_URL+"/admin-evaluate-code-clash",{
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json",
+    "Authorization":"Bearer "+idToken
+   },
+   body:JSON.stringify({apiKey})
+  });
+
+  const result=await response.json();
+
+  if(!response.ok){
+   throw new Error(result.error||result.message||"Evaluation request failed. HTTP "+response.status);
+  }
+
+  output.textContent=
+   "Evaluation request completed. "+
+   "Evaluated: "+(result.evaluated??"Check leaderboard")+
+   " | Remaining: "+(result.remaining??"Check response")+
+   (result.message?" | "+result.message:"");
+
+  renderLeaderboard();
+
+  if(Number(result.remaining)>0){
+   button.textContent="EVALUATE NEXT BATCH";
+  }else{
+   button.textContent="EVALUATION COMPLETE";
+  }
+
+ }catch(error){
+  console.error("Evaluation error:",error);
+  output.textContent="Evaluation error: "+error.message;
+  button.textContent="RETRY EVALUATION";
+ }finally{
+  button.disabled=false;
+ }
+});
+
+// LEADERBOARD
+
+function renderLeaderboard(){
+
+ const tbody=$("leaderboardList");
+ tbody.innerHTML="";
+
+ const studentMap=new Map();
+
+ allSubmissions.forEach(item=>{
+
+  if(item.evaluationStatus!=="evaluated")return;
+
+  const regNo=String(item.regNo||"").trim();
+  const name=String(item.name||"Unknown Student").trim();
+  const key=regNo?"reg:"+regNo:"name:"+name;
+
+  if(!studentMap.has(key)){
+   studentMap.set(key,{
+    name,
+    regNo,
+    totalMarks:0,
+    evaluatedQuestions:0
+   });
+  }
+
+  const student=studentMap.get(key);
+  student.totalMarks+=Number(item.earnedMarks||0);
+  student.evaluatedQuestions++;
  });
 
+ const students=[...studentMap.values()].sort((a,b)=>
+  b.totalMarks-a.totalMarks||a.name.localeCompare(b.name)
+ );
+
+ if(!students.length){
+  const row=document.createElement("tr");
+  const cell=document.createElement("td");
+  cell.colSpan=5;
+  cell.textContent="No evaluated submissions yet.";
+  row.appendChild(cell);
+  tbody.appendChild(row);
+  return;
+ }
+
+ let rank=0;
+ let previousMarks=null;
+
+ students.forEach((student,index)=>{
+
+  if(previousMarks===null||student.totalMarks!==previousMarks){
+   rank=index+1;
+   previousMarks=student.totalMarks;
+  }
+
+  const row=document.createElement("tr");
+
+  [
+   rank,
+   student.name,
+   student.regNo||"-",
+   student.totalMarks,
+   student.evaluatedQuestions
+  ].forEach(value=>{
+   const cell=document.createElement("td");
+   cell.textContent=String(value);
+   row.appendChild(cell);
+  });
+
+  tbody.appendChild(row);
+ });
 }
+
+$("refreshLeaderboardBtn").addEventListener("click",renderLeaderboard);
 
 // STUDENT SUBMISSIONS
 
@@ -1005,42 +956,24 @@ function getGroupedStudents(){
 
   const regNo=String(item.regNo||"").trim();
   const name=String(item.name||"Unknown Student").trim();
-
-  const key=regNo
-   ? "reg:"+regNo
-   : "name:"+name;
+  const key=regNo?"reg:"+regNo:"name:"+name;
 
   if(!groups.has(key)){
-   groups.set(key,{
-    key,
-    name,
-    regNo,
-    submissions:[]
-   });
+   groups.set(key,{key,name,regNo,submissions:[]});
   }
 
   const student=groups.get(key);
-
-  if(!student.name||student.name==="Unknown Student"){
-   student.name=name;
-  }
-
+  if(!student.name||student.name==="Unknown Student")student.name=name;
   student.submissions.push(item);
-
  });
 
  const students=[...groups.values()];
 
  students.forEach(student=>{
-  student.submissions.sort((a,b)=>
-   Number(a.questionIndex||0)-Number(b.questionIndex||0)
-  );
+  student.submissions.sort((a,b)=>Number(a.questionIndex||0)-Number(b.questionIndex||0));
  });
 
- students.sort((a,b)=>
-  a.name.localeCompare(b.name)
- );
-
+ students.sort((a,b)=>a.name.localeCompare(b.name));
  return students;
 }
 
@@ -1053,33 +986,23 @@ function showSubmissions(){
  pagination.innerHTML="";
 
  const students=getGroupedStudents();
-
  const totalStudents=students.length;
  const totalSubmissions=allSubmissions.length;
 
- $("submissionMessage").textContent=
-  "Total students: "+totalStudents+
-  " | Total saved submissions: "+totalSubmissions;
+ $("submissionMessage").textContent="Total students: "+totalStudents+" | Total saved submissions: "+totalSubmissions;
 
  if(!totalStudents){
-
   const row=document.createElement("tr");
   const cell=document.createElement("td");
-
   cell.colSpan=4;
   cell.textContent="No student submissions available yet.";
-
   row.appendChild(cell);
   list.appendChild(row);
-
   return;
  }
 
  const totalPages=Math.ceil(totalStudents/studentsPerPage);
-
- if(currentSubmissionPage>totalPages){
-  currentSubmissionPage=totalPages;
- }
+ if(currentSubmissionPage>totalPages)currentSubmissionPage=totalPages;
 
  const start=(currentSubmissionPage-1)*studentsPerPage;
  const pageStudents=students.slice(start,start+studentsPerPage);
@@ -1087,14 +1010,12 @@ function showSubmissions(){
  pageStudents.forEach(student=>{
 
   const studentRow=document.createElement("tr");
-
   const arrowCell=document.createElement("td");
   const arrow=document.createElement("button");
 
   arrow.className="expand-btn";
   arrow.textContent=expandedStudents.has(student.key)?"−":"+";
   arrow.title="Show student answers";
-
   arrowCell.appendChild(arrow);
   studentRow.appendChild(arrowCell);
 
@@ -1107,23 +1028,20 @@ function showSubmissions(){
   studentRow.appendChild(regCell);
 
   const countCell=document.createElement("td");
-  countCell.textContent=
-   student.submissions.length+" question(s)";
+  countCell.textContent=student.submissions.length+" question(s)";
   studentRow.appendChild(countCell);
 
   list.appendChild(studentRow);
 
   const detailsRow=document.createElement("tr");
   const detailsCell=document.createElement("td");
-
   detailsCell.colSpan=4;
 
   const detailsBox=document.createElement("div");
   detailsBox.className="student-details";
 
   const detailsHeading=document.createElement("h3");
-  detailsHeading.textContent=
-   student.name+" - Submitted Answers";
+  detailsHeading.textContent=student.name+" - Submitted Answers";
   detailsBox.appendChild(detailsHeading);
 
   student.submissions.forEach(item=>{
@@ -1135,72 +1053,50 @@ function showSubmissions(){
    info.className="question-info";
 
    const questionNumber=Number(item.questionIndex||0)+1;
-
-   const questionName=item.questionTitle||
-    "Question "+questionNumber;
+   const questionName=item.questionTitle||"Question "+questionNumber;
 
    const questionHeading=document.createElement("strong");
-   questionHeading.textContent=
-    "Question "+questionNumber+": "+questionName;
+   questionHeading.textContent="Question "+questionNumber+": "+questionName;
 
    const languageText=document.createElement("p");
-   languageText.textContent=
-    "Language: "+(item.language||"-");
+   languageText.textContent="Language: "+(item.language||"-");
 
    const statusText=document.createElement("p");
-   statusText.textContent=
-    "Status: "+(item.finalised===true?"Finalised":"Saved");
+   statusText.textContent="Submission: "+(item.finalised===true?"Finalised":"Saved");
 
-   info.append(questionHeading,languageText,statusText);
+   const evaluationText=document.createElement("p");
+   evaluationText.textContent="Evaluation: "+(item.evaluationStatus||"Not evaluated");
+
+   const scoreText=document.createElement("p");
+   scoreText.textContent="Marks: "+(item.evaluationStatus==="evaluated"?(item.earnedMarks??0):"Pending");
+
+   info.append(questionHeading,languageText,statusText,evaluationText,scoreText);
 
    const viewButton=document.createElement("button");
    viewButton.className="secondary";
    viewButton.textContent="VIEW CODE";
 
    viewButton.addEventListener("click",()=>{
-
-    $("codeTitle").textContent=
-     student.name+
-     " | Question "+questionNumber+
-     " | "+(item.language||"");
-
-    $("codeContent").textContent=
-     item.code||"No code found.";
-
+    $("codeTitle").textContent=student.name+" | Question "+questionNumber+" | "+(item.language||"");
+    $("codeContent").textContent=item.code||"No code found.";
     $("codeViewer").style.display="block";
-
-    $("codeViewer").scrollIntoView({
-     behavior:"smooth",
-     block:"start"
-    });
-
+    $("codeViewer").scrollIntoView({behavior:"smooth",block:"start"});
    });
 
    questionBox.append(info,viewButton);
    detailsBox.appendChild(questionBox);
-
   });
 
   detailsCell.appendChild(detailsBox);
   detailsRow.appendChild(detailsCell);
-
-  detailsRow.style.display=
-   expandedStudents.has(student.key)?"table-row":"none";
-
+  detailsRow.style.display=expandedStudents.has(student.key)?"table-row":"none";
   list.appendChild(detailsRow);
 
   arrow.addEventListener("click",()=>{
-
-   if(expandedStudents.has(student.key)){
-    expandedStudents.delete(student.key);
-   }else{
-    expandedStudents.add(student.key);
-   }
-
+   if(expandedStudents.has(student.key))expandedStudents.delete(student.key);
+   else expandedStudents.add(student.key);
    showSubmissions();
-
   });
-
  });
 
  if(totalPages>1){
@@ -1209,61 +1105,30 @@ function showSubmissions(){
   previous.className="pagination-btn";
   previous.textContent="PREVIOUS";
   previous.disabled=currentSubmissionPage===1;
-
-  previous.addEventListener("click",()=>{
-   currentSubmissionPage--;
-   showSubmissions();
-  });
-
+  previous.addEventListener("click",()=>{currentSubmissionPage--;showSubmissions();});
   pagination.appendChild(previous);
 
   for(let page=1;page<=totalPages;page++){
-
    const pageButton=document.createElement("button");
-
-   pageButton.className=
-    "pagination-btn"+
-    (page===currentSubmissionPage?" active":"");
-
+   pageButton.className="pagination-btn"+(page===currentSubmissionPage?" active":"");
    pageButton.textContent=String(page);
-
-   pageButton.addEventListener("click",()=>{
-    currentSubmissionPage=page;
-    showSubmissions();
-   });
-
+   pageButton.addEventListener("click",()=>{currentSubmissionPage=page;showSubmissions();});
    pagination.appendChild(pageButton);
-
   }
 
   const next=document.createElement("button");
   next.className="pagination-btn";
   next.textContent="NEXT";
   next.disabled=currentSubmissionPage===totalPages;
-
-  next.addEventListener("click",()=>{
-   currentSubmissionPage++;
-   showSubmissions();
-  });
-
+  next.addEventListener("click",()=>{currentSubmissionPage++;showSubmissions();});
   pagination.appendChild(next);
-
  }
-
 }
 
 $("refreshSubmissionsBtn").addEventListener("click",()=>{
-
  currentSubmissionPage=1;
  showSubmissions();
-
- $("submissionMessage").textContent=
-  "Showing latest submissions: "+
-  allSubmissions.length+
-  " submissions from "+
-  getGroupedStudents().length+
-  " students.";
-
+ $("submissionMessage").textContent="Showing latest submissions: "+allSubmissions.length+" submissions from "+getGroupedStudents().length+" students.";
 });
 
 $("closeCodeBtn").addEventListener("click",()=>{
@@ -1278,21 +1143,14 @@ $("logoutBtn").addEventListener("click",async()=>{
  $("logoutBtn").textContent="LOGGING OUT...";
 
  try{
-
   await signOut(auth);
   window.location.href="admin.html";
-
  }catch(e){
-
   console.error(e);
-
   message.textContent="Logout failed. Please try again.";
-
   $("logoutBtn").disabled=false;
   $("logoutBtn").textContent="LOGOUT";
-
  }
-
 });
 
 </script>
