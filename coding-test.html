@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,91 +7,89 @@
 <title>Code Clash | TECHNOVATE 2027</title>
 
 <style>
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+font-family:Arial,sans-serif;
+background:#080d19;
+color:white;
+min-height:100vh;
+padding:20px;
 }
 
-body {
-  font-family: Arial, sans-serif;
-  background: #080d19;
-  color: white;
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
+.container{
+width:100%;
+max-width:850px;
+margin:40px auto;
+background:#111c30;
+padding:25px;
+border:1px solid #263d5c;
+border-radius:14px;
 }
 
-.container {
-  width: 100%;
-  max-width: 460px;
-  background: #111c30;
-  padding: 30px;
-  border: 1px solid #263d5c;
-  border-radius: 14px;
+h1,h2{color:#42d9ff;margin-bottom:15px}
+.subtitle{text-align:center;color:#aabbd0;margin-bottom:25px}
+
+label{display:block;margin:16px 0 8px}
+
+input{
+width:100%;
+padding:13px;
+border-radius:7px;
+border:1px solid #405574;
+background:#081321;
+color:white;
+font-size:16px;
 }
 
-h1 {
-  text-align: center;
-  color: #42d9ff;
-  margin-bottom: 10px;
+button{
+width:100%;
+padding:14px;
+margin-top:20px;
+background:#00bce8;
+border:none;
+border-radius:7px;
+font-weight:bold;
+font-size:16px;
+cursor:pointer;
 }
 
-.subtitle {
-  text-align: center;
-  color: #aabbd0;
-  margin-bottom: 28px;
+button:disabled{opacity:.6}
+
+#status{
+margin-top:18px;
+text-align:center;
+line-height:1.6;
 }
 
-label {
-  display: block;
-  margin: 16px 0 8px;
+#waiting,#testArea{display:none}
+
+.question{
+background:#192a43;
+border:1px solid #405574;
+padding:18px;
+border-radius:9px;
+margin-top:18px;
 }
 
-input {
-  width: 100%;
-  padding: 13px;
-  border-radius: 7px;
-  border: 1px solid #405574;
-  background: #081321;
-  color: white;
-  font-size: 16px;
+.question h3{color:#42d9ff;margin-bottom:12px}
+
+.question p{
+white-space:pre-wrap;
+line-height:1.6;
+color:#e0e8f2;
 }
 
-button {
-  width: 100%;
-  padding: 14px;
-  margin-top: 22px;
-  background: #00bce8;
-  border: none;
-  border-radius: 7px;
-  font-weight: bold;
-  font-size: 16px;
-  cursor: pointer;
+.languages{
+color:#9fc9e8;
+margin-top:12px;
+font-size:14px;
 }
 
-button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-#status {
-  margin-top: 18px;
-  text-align: center;
-  line-height: 1.6;
-}
-
-.waiting {
-  display: none;
-  text-align: center;
-  line-height: 1.8;
-}
-
-.waiting h2 {
-  color: #42d9ff;
-  margin-bottom: 12px;
+#testMessage{
+text-align:center;
+margin:15px 0;
+color:#b9d9e8;
 }
 </style>
 </head>
@@ -99,93 +98,200 @@ button:disabled {
 
 <div class="container">
 
-  <div id="verification">
-    <h1>CODE CLASH</h1>
-    <p class="subtitle">TECHNOVATE 2027</p>
+<div id="verification">
+<h1 style="text-align:center">CODE CLASH</h1>
+<p class="subtitle">TECHNOVATE 2027</p>
 
-    <form id="verifyForm">
+<form id="verifyForm">
 
-      <label>Full Name</label>
-      <input
-        type="text"
-        id="studentName"
-        placeholder="Enter your registered full name"
-        required
-        maxlength="120"
-      >
+<label>Full Name</label>
+<input type="text" id="studentName"
+placeholder="Enter your registered full name"
+required maxlength="120">
 
-      <label>Registration Number</label>
-      <input
-        type="text"
-        id="regNo"
-        placeholder="Example: Y24CIT007"
-        required
-        maxlength="30"
-      >
+<label>Registration Number</label>
+<input type="text" id="regNo"
+placeholder="Example: Y24CIT007"
+required maxlength="30">
 
-      <button type="submit" id="verifyButton">
-        Verify Registration
-      </button>
+<button type="submit" id="verifyButton">
+Verify Registration
+</button>
 
-    </form>
+</form>
 
-    <p id="status" role="status"></p>
-  </div>
+<p id="status" role="status"></p>
+</div>
 
-  <div class="waiting" id="waiting">
-    <h2>Registration Verified</h2>
-    <p>Your Code Clash registration is confirmed.</p>
-    <p><strong>Waiting for Admin to start the test...</strong></p>
-    <p>Please stay on this page.</p>
-  </div>
+<div id="waiting">
+<h2>Registration Verified</h2>
+<p>Your Code Clash registration is confirmed.</p>
+<p id="testMessage">Waiting for Admin to start the test...</p>
+<p>Please stay on this page.</p>
+</div>
+
+<div id="testArea">
+<h1>CODE CLASH TEST</h1>
+<p id="testInfo"></p>
+<div id="questions"></div>
+</div>
 
 </div>
 
 <script>
-const API_URL =
-"https://technovate-api.chvinayakareddy.workers.dev/verify-code-clash";
+const API_BASE =
+"https://technovate-api.chvinayakareddy.workers.dev";
 
 const form = document.getElementById("verifyForm");
 const statusBox = document.getElementById("status");
 const verifyButton = document.getElementById("verifyButton");
 
-form.addEventListener("submit", async function(e) {
-  e.preventDefault();
+let student = null;
+let polling = false;
+let testOpened = false;
 
-  const name = document.getElementById("studentName").value.trim();
-  const regNo = document.getElementById("regNo").value.trim();
+form.addEventListener("submit", async function(e){
+e.preventDefault();
 
-  verifyButton.disabled = true;
-  verifyButton.textContent = "Verifying...";
-  statusBox.textContent = "";
+const name = document.getElementById("studentName").value.trim();
+const regNo = document.getElementById("regNo").value.trim();
 
-  try {
-    const response = await fetch(API_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ name, regNo })
-    });
+verifyButton.disabled = true;
+verifyButton.textContent = "Verifying...";
+statusBox.textContent = "";
 
-    const result = await response.json();
-
-    if (result.verified === true) {
-      document.getElementById("verification").style.display = "none";
-      document.getElementById("waiting").style.display = "block";
-    } else {
-      statusBox.textContent =
-        result.message || "Registration not found.";
-    }
-
-  } catch (error) {
-    statusBox.textContent =
-      "Unable to connect. Please try again.";
-  }
-
-  verifyButton.disabled = false;
-  verifyButton.textContent = "Verify Registration";
+try{
+const response = await fetch(API_BASE + "/verify-code-clash",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({name,regNo})
 });
+
+const result = await response.json();
+
+if(!response.ok){
+throw new Error(result.message || "Verification failed.");
+}
+
+if(result.verified === true){
+
+student = {name,regNo};
+
+document.getElementById("verification").style.display="none";
+document.getElementById("waiting").style.display="block";
+
+checkTestStatus();
+
+if(!polling){
+polling = true;
+setInterval(checkTestStatus,5000);
+}
+
+}else{
+statusBox.textContent =
+result.message || "Registration not found.";
+}
+
+}catch(error){
+statusBox.textContent =
+error.message || "Unable to connect. Please try again.";
+}
+
+verifyButton.disabled = false;
+verifyButton.textContent = "Verify Registration";
+});
+
+async function checkTestStatus(){
+
+if(!student || testOpened) return;
+
+try{
+const response = await fetch(API_BASE + "/code-clash-status",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify(student)
+});
+
+const result = await response.json();
+
+if(!response.ok){
+throw new Error(result.message || "Status check failed.");
+}
+
+if(result.verified !== true){
+document.getElementById("testMessage").textContent =
+"Registration verification could not be confirmed.";
+return;
+}
+
+if(result.running === true){
+
+if(!Array.isArray(result.questions) ||
+result.questions.length === 0){
+
+document.getElementById("testMessage").textContent =
+"Test started. Loading questions...";
+
+return;
+}
+
+showQuestions(result);
+
+}else{
+
+document.getElementById("testMessage").textContent =
+"Waiting for Admin to start the test...";
+
+}
+
+}catch(error){
+document.getElementById("testMessage").textContent =
+"Connection issue. Checking again...";
+}
+}
+
+function showQuestions(data){
+
+testOpened = true;
+
+document.getElementById("waiting").style.display="none";
+document.getElementById("testArea").style.display="block";
+
+document.getElementById("testInfo").textContent =
+"Test Duration: " + data.duration + " minutes";
+
+const questionsBox = document.getElementById("questions");
+questionsBox.innerHTML = "";
+
+data.questions.forEach((question,index)=>{
+
+const card = document.createElement("div");
+card.className = "question";
+
+const heading = document.createElement("h3");
+heading.textContent =
+"Question " + (index+1) + ": " + (question.title || "Coding Question");
+
+const description = document.createElement("p");
+description.textContent = question.description || "No description available.";
+
+const languages = document.createElement("div");
+languages.className = "languages";
+languages.textContent =
+"Supported Languages: " +
+(Array.isArray(question.languages)
+? question.languages.join(", ")
+: "Not specified");
+
+card.appendChild(heading);
+card.appendChild(description);
+card.appendChild(languages);
+
+questionsBox.appendChild(card);
+
+});
+
+}
 </script>
 
 </body>
