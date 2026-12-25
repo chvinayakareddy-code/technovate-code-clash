@@ -171,6 +171,43 @@ Participants will face programming challenges and demonstrate their technical sk
 <h3>CODE CLASH TEST STARTED</h3>
 <p id="testInfo" class="description"></p>
 <div id="questions"></div>
+  
+<div class="workspace" id="codingWorkspace">
+
+  <h3>CODING WORKSPACE</h3>
+
+  <button type="button" class="fullscreen-btn"
+    onclick="document.getElementById('testArea').requestFullscreen()">
+    ENTER FULL SCREEN
+  </button>
+
+  <label>Select Question</label>
+  <select id="questionSelect">
+    <option value="">Select a question</option>
+  </select>
+
+  <label>Select Programming Language</label>
+  <select id="languageSelect">
+    <option value="c">C</option>
+    <option value="cpp">C++</option>
+    <option value="java">Java</option>
+    <option value="python">Python</option>
+  </select>
+
+  <label>Write Your Program</label>
+  <textarea
+    id="codeEditor"
+    class="code-editor"
+    placeholder="Write your program here..."
+    spellcheck="false"
+  ></textarea>
+
+  <p id="editorStatus" style="color:#55eaff;margin-top:12px">
+    Select a question to start coding.
+  </p>
+
+</div>
+
 </div>
 </section>
 
