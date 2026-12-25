@@ -43,8 +43,11 @@ button:disabled,select:disabled,textarea:disabled{opacity:.45;cursor:not-allowed
 .workspace select{width:100%;padding:12px;margin:12px 0;background:#102b4a;color:white;border:1px solid #087eae}
 .code-editor{width:100%;min-height:400px;padding:15px;background:#020812;color:#7fffd4;border:1px solid #087eae;font-family:monospace;font-size:15px;line-height:1.6;resize:vertical;tab-size:4}
 .fullscreen-btn{width:100%;display:block;margin:15px auto}
+.action-button{width:100%;padding:16px;margin-top:18px}
 #testArea:fullscreen{background:#030914;color:#e5faff;overflow-y:auto;padding:20px;width:100%;height:100%}
 #lockMessage{display:none;padding:15px;margin:15px 0;text-align:center;color:#ffcc80;border:1px solid #ff9800;background:#281b0b}
+#editorStatus{color:#55eaff;margin-top:12px;line-height:1.6}
+.progress{color:#55eaff;font-size:14px;line-height:1.8}
 footer{text-align:center;padding:25px;margin-top:40px;background:#020812;border-top:1px solid #087eae;color:#9edfff;letter-spacing:2px}
 
 @media(max-width:750px){
@@ -152,7 +155,8 @@ Participants will face programming challenges and demonstrate their technical sk
 <div class="test-layout">
 
 <div class="questions-panel">
-<h3>CODING QUESTIONS</h3>
+<h3>CODING QUESTION</h3>
+<p class="progress" id="progressText"></p>
 <div id="questions"></div>
 </div>
 
@@ -170,21 +174,18 @@ ENTER FULL SCREEN
 </select>
 
 <label>Select Programming Language</label>
-<select id="languageSelect">
-<option value="C">C</option>
-<option value="C++">C++</option>
-<option value="Java">Java</option>
-<option value="Python">Python</option>
-</select>
+<select id="languageSelect"></select>
 
 <label>Write Your Program</label>
 <textarea id="codeEditor" class="code-editor"
 placeholder="Write your program here..."
 spellcheck="false"></textarea>
 
-<p id="editorStatus" style="color:#55eaff;margin-top:12px">
-Select a question to start coding.
-</p>
+<p id="editorStatus">Select a question to start coding.</p>
+
+<button type="button" class="action-button" id="submitAnswerButton">
+SUBMIT ANSWER & UNLOCK NEXT
+</button>
 
 </div>
 </div>
@@ -218,6 +219,8 @@ const verifyButton=document.getElementById("verifyButton");
 const questionSelect=document.getElementById("questionSelect");
 const languageSelect=document.getElementById("languageSelect");
 const codeEditor=document.getElementById("codeEditor");
+const submitAnswerButton=document.getElementById("submitAnswerButton");
+const editorStatus=document.getElementById("editorStatus");
 
 let student=null;
 let currentQuestions=[];
@@ -226,33 +229,159 @@ let polling=false;
 let checkingStatus=false;
 let testOpened=false;
 let testStopped=false;
+let autoSaveTimer=null;
+let saveInProgress=false;
+let saveAgain=false;
+
 let codeDrafts={};
+let submittedQuestions=new Set();
+let unlockedCount=1;
+let progressStorageKey="";
+
+function saveProgressLocally(){
+if(!progressStorageKey)return;
+
+try{
+localStorage.setItem(progressStorageKey,JSON.stringify({
+codeDrafts,
+submittedQuestions:[...submittedQuestions],
+unlockedCount
+}));
+}catch(error){
+console.warn("Local progress could not be saved.");
+}
+}
+
+function loadProgressLocally(){
+if(!progressStorageKey)return;
+
+try{
+const saved=JSON.parse(localStorage.getItem(progressStorageKey)||"null");
+
+if(saved){
+codeDrafts=saved.codeDrafts||{};
+submittedQuestions=new Set(saved.submittedQuestions||[]);
+unlockedCount=Math.max(1,Math.min(
+currentQuestions.length,
+Number(saved.unlockedCount)||1
+));
+}
+}catch(error){
+console.warn("Saved local progress could not be loaded.");
+}
+}
+
+function draftKey(index,language){
+return index+":"+language;
+}
 
 function saveCurrentDraft(){
 if(testStopped || currentQuestionIndex<0)return;
 
-const key=currentQuestionIndex+":"+languageSelect.value;
+const key=draftKey(currentQuestionIndex,languageSelect.value);
 codeDrafts[key]=codeEditor.value;
+
+saveProgressLocally();
+}
+
+function populateLanguages(index){
+const question=currentQuestions[index];
+const languages=Array.isArray(question.languages)
+? question.languages : [];
+
+languageSelect.innerHTML="";
+
+languages.forEach(language=>{
+const option=document.createElement("option");
+option.value=language;
+option.textContent=language;
+languageSelect.appendChild(option);
+});
+
+if(languages.length===0){
+["C","C++","Java","Python"].forEach(language=>{
+const option=document.createElement("option");
+option.value=language;
+option.textContent=language;
+languageSelect.appendChild(option);
+});
+}
+}
+
+function updateQuestionList(){
+questionSelect.innerHTML="";
+
+for(let index=0;index<unlockedCount;index++){
+const option=document.createElement("option");
+option.value=String(index);
+
+const status=submittedQuestions.has(index)?" ✓ Submitted":"";
+option.textContent="Question "+(index+1)+status;
+
+questionSelect.appendChild(option);
+}
+}
+
+function renderCurrentQuestion(){
+if(currentQuestionIndex<0 || !currentQuestions[currentQuestionIndex])return;
+
+const question=currentQuestions[currentQuestionIndex];
+
+const card=document.createElement("div");
+card.className="question";
+
+const heading=document.createElement("h4");
+heading.textContent=(currentQuestionIndex+1)+". "+(question.title||"Coding Question");
+
+const description=document.createElement("p");
+description.textContent=question.description||"";
+
+const languages=document.createElement("p");
+languages.className="languages";
+languages.textContent="Languages: "+
+(Array.isArray(question.languages)?question.languages.join(", "):"");
+
+card.append(heading,description,languages);
+
+const questionsDiv=document.getElementById("questions");
+questionsDiv.replaceChildren(card);
+
+document.getElementById("progressText").textContent=
+"Unlocked: "+unlockedCount+" / "+currentQuestions.length+
+" | Submitted: "+submittedQuestions.size;
+
 }
 
 function loadSelectedQuestion(){
-
 if(questionSelect.value===""){
 currentQuestionIndex=-1;
 codeEditor.value="";
-document.getElementById("editorStatus").textContent=
-"Select a question to start coding.";
+editorStatus.textContent="Select a question to start coding.";
 return;
 }
 
 currentQuestionIndex=Number(questionSelect.value);
 
-const key=currentQuestionIndex+":"+languageSelect.value;
-codeEditor.value=codeDrafts[key] || "";
+populateLanguages(currentQuestionIndex);
 
-document.getElementById("editorStatus").textContent=
-testStopped ? "Test stopped. Editing is disabled." :
-"Write your program for the selected question.";
+const language=languageSelect.value;
+const key=draftKey(currentQuestionIndex,language);
+
+codeEditor.value=codeDrafts[key]||"";
+
+renderCurrentQuestion();
+
+editorStatus.textContent=testStopped
+?"Test stopped. Editing is disabled."
+:submittedQuestions.has(currentQuestionIndex)
+?"Previously submitted answer. You can edit and submit again."
+:"Write your program for this question.";
+
+submitAnswerButton.textContent=
+currentQuestionIndex===currentQuestions.length-1
+?"SUBMIT FINAL ANSWER"
+:"SUBMIT ANSWER & UNLOCK NEXT";
+
 }
 
 questionSelect.addEventListener("change",()=>{
@@ -261,11 +390,139 @@ loadSelectedQuestion();
 });
 
 languageSelect.addEventListener("change",()=>{
+if(currentQuestionIndex<0)return;
+
 saveCurrentDraft();
-loadSelectedQuestion();
+
+const key=draftKey(currentQuestionIndex,languageSelect.value);
+codeEditor.value=codeDrafts[key]||"";
+
+editorStatus.textContent="Language selected. Continue coding.";
 });
 
-codeEditor.addEventListener("input",saveCurrentDraft);
+codeEditor.addEventListener("input",()=>{
+saveCurrentDraft();
+scheduleAutoSave();
+});
+
+function scheduleAutoSave(){
+if(testStopped || currentQuestionIndex<0 || !student)return;
+
+clearTimeout(autoSaveTimer);
+
+if(!codeEditor.value.trim()){
+editorStatus.textContent="Draft saved on this device. Enter code to save to server.";
+return;
+}
+
+editorStatus.textContent="Changes detected. Auto-saving...";
+
+autoSaveTimer=setTimeout(()=>{
+saveAnswerToServer(false);
+},1200);
+}
+
+async function saveAnswerToServer(isSubmit){
+if(testStopped || currentQuestionIndex<0 || !student)return false;
+
+clearTimeout(autoSaveTimer);
+saveCurrentDraft();
+
+if(saveInProgress){
+saveAgain=true;
+return false;
+}
+
+saveInProgress=true;
+
+const payload={
+...student,
+questionIndex:currentQuestionIndex,
+language:languageSelect.value,
+code:codeEditor.value
+};
+
+try{
+const response=await fetch(API+"/submit-code-clash",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify(payload)
+});
+
+const result=await response.json();
+
+if(!response.ok || result.saved!==true){
+throw new Error(result.error||result.message||"Answer save failed");
+}
+
+editorStatus.textContent=isSubmit
+?"Answer submitted successfully!"
+:"Auto-saved to server.";
+
+return true;
+
+}catch(error){
+editorStatus.textContent=
+"Server save failed. Your draft remains on this device. "+error.message;
+return false;
+
+}finally{
+saveInProgress=false;
+
+if(saveAgain){
+saveAgain=false;
+if(!testStopped && codeEditor.value.trim()){
+saveAnswerToServer(false);
+}
+}
+}
+}
+
+submitAnswerButton.addEventListener("click",async()=>{
+if(testStopped || currentQuestionIndex<0)return;
+
+if(!codeEditor.value.trim()){
+editorStatus.textContent="Please write your program before submitting.";
+return;
+}
+
+submitAnswerButton.disabled=true;
+submitAnswerButton.textContent="SUBMITTING...";
+
+const saved=await saveAnswerToServer(true);
+
+if(saved){
+submittedQuestions.add(currentQuestionIndex);
+
+if(currentQuestionIndex+1<currentQuestions.length){
+unlockedCount=Math.max(unlockedCount,currentQuestionIndex+2);
+saveProgressLocally();
+updateQuestionList();
+
+const nextIndex=currentQuestionIndex+1;
+questionSelect.value=String(nextIndex);
+loadSelectedQuestion();
+
+editorStatus.textContent=
+"Question "+(currentQuestionIndex+1)+" submitted. Question "+
+(nextIndex+1)+" unlocked.";
+}else{
+saveProgressLocally();
+renderCurrentQuestion();
+editorStatus.textContent=
+"Final answer submitted. All questions have been submitted.";
+}
+}
+
+submitAnswerButton.disabled=false;
+
+if(!testStopped){
+submitAnswerButton.textContent=
+currentQuestionIndex===currentQuestions.length-1
+?"SUBMIT FINAL ANSWER"
+:"SUBMIT ANSWER & UNLOCK NEXT";
+}
+});
 
 document.getElementById("fullscreenButton").addEventListener("click",async()=>{
 const area=document.getElementById("testArea");
@@ -283,7 +540,7 @@ alert("Full screen is not available in this browser. Please continue in normal v
 
 document.addEventListener("fullscreenchange",()=>{
 document.getElementById("fullscreenButton").textContent=
-document.fullscreenElement ? "EXIT FULL SCREEN" : "ENTER FULL SCREEN";
+document.fullscreenElement?"EXIT FULL SCREEN":"ENTER FULL SCREEN";
 });
 
 registrationForm.addEventListener("submit",async(e)=>{
@@ -346,10 +603,11 @@ body:JSON.stringify({name,regNo})
 const result=await response.json();
 
 if(!response.ok || result.verified!==true){
-throw new Error(result.message || "Registration not found.");
+throw new Error(result.message||"Registration not found.");
 }
 
 student={name,regNo};
+progressStorageKey="codeClashProgress_"+regNo;
 
 verifyForm.style.display="none";
 verifyStatus.textContent="Verification successful!";
@@ -363,7 +621,7 @@ setInterval(checkTestStatus,5000);
 }
 
 }catch(error){
-verifyStatus.textContent=error.message || "Unable to verify registration.";
+verifyStatus.textContent=error.message||"Unable to verify registration.";
 verifyStatus.style.display="block";
 verifyButton.disabled=false;
 verifyButton.textContent="VERIFY & ENTER TEST";
@@ -371,7 +629,6 @@ verifyButton.textContent="VERIFY & ENTER TEST";
 });
 
 async function checkTestStatus(){
-
 if(!student || checkingStatus || testStopped)return;
 
 checkingStatus=true;
@@ -397,7 +654,7 @@ return;
 
 if(result.running===true){
 
-if(!Array.isArray(result.questions) || result.questions.length===0){
+if(!Array.isArray(result.questions)||result.questions.length===0){
 document.getElementById("testMessage").textContent=
 "Test started. Loading questions...";
 return;
@@ -426,75 +683,49 @@ checkingStatus=false;
 }
 
 function showQuestions(data){
+currentQuestions=data.questions||[];
 
-currentQuestions=data.questions || [];
+if(currentQuestions.length===0)return;
 
-const questionsDiv=document.getElementById("questions");
-questionSelect.innerHTML="";
+loadProgressLocally();
 
-const defaultOption=document.createElement("option");
-defaultOption.value="";
-defaultOption.textContent="Select a question";
-questionSelect.appendChild(defaultOption);
-
-currentQuestions.forEach((question,index)=>{
-
-const card=document.createElement("div");
-card.className="question";
-
-const heading=document.createElement("h4");
-heading.textContent=(index+1)+". "+(question.title || "Coding Question");
-
-const description=document.createElement("p");
-description.textContent=question.description || "";
-
-const languages=document.createElement("p");
-languages.className="languages";
-languages.textContent="Languages: "+
-(Array.isArray(question.languages)?question.languages.join(", "):"");
-
-card.append(heading,description,languages);
-questionsDiv.appendChild(card);
-
-const option=document.createElement("option");
-option.value=String(index);
-option.textContent=(index+1)+". "+(question.title || "Coding Question");
-questionSelect.appendChild(option);
-
-});
-
-if(currentQuestions.length>0){
+if(!testOpened){
 document.getElementById("waiting").style.display="none";
 document.getElementById("activeTest").style.display="block";
 
-document.getElementById("testInfo").textContent=
-"Total Questions: "+currentQuestions.length+" | Test is running";
-
 document.getElementById("codingWorkspace").style.display="block";
 
+updateQuestionList();
+
+currentQuestionIndex=0;
 questionSelect.value="0";
 loadSelectedQuestion();
 
 testOpened=true;
 }
+
+document.getElementById("testInfo").textContent=
+"Total Questions: "+currentQuestions.length+" | Test is running";
 }
 
 function lockTest(){
-
 if(testStopped)return;
 
+clearTimeout(autoSaveTimer);
 testStopped=true;
 
 document.getElementById("waiting").style.display="none";
 document.getElementById("activeTest").style.display="block";
 document.getElementById("lockMessage").style.display="block";
-document.getElementById("testInfo").textContent="Test has been stopped by Admin.";
+document.getElementById("testInfo").textContent=
+"Test has been stopped by Admin.";
 
 questionSelect.disabled=true;
 languageSelect.disabled=true;
 codeEditor.disabled=true;
+submitAnswerButton.disabled=true;
 
-document.getElementById("editorStatus").textContent=
+editorStatus.textContent=
 "Test stopped. Your coding workspace is locked.";
 
 document.getElementById("fullscreenButton").textContent=
