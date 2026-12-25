@@ -411,36 +411,44 @@ document.getElementById("testMessage").textContent=
 }
 }
 
-function showQuestions(data){
-testOpened=true;
+function showQuestions(data) {
+  currentQuestions = data.questions || [];
 
-document.getElementById("waiting").style.display="none";
-document.getElementById("activeTest").style.display="block";
+  const questionsDiv = document.getElementById("questions");
+  const questionSelect = document.getElementById("questionSelect");
+  const workspace = document.getElementById("codingWorkspace");
 
-document.getElementById("testInfo").textContent=
-"Duration: "+data.duration+" minutes";
+  questionsDiv.innerHTML = "";
+  questionSelect.innerHTML = '<option value="">Select a question</option>';
 
-const box=document.getElementById("questions");
-box.innerHTML="";
+  currentQuestions.forEach((question, index) => {
+    const card = document.createElement("div");
+    card.style.cssText = "padding:15px;margin:12px 0;background:#102b4a;border:1px solid #087eae;";
 
-data.questions.forEach((q,i)=>{
-const card=document.createElement("div");
-card.className="question";
+    const heading = document.createElement("h3");
+    heading.textContent = `${index + 1}. ${question.title || "Coding Question"}`;
 
-const title=document.createElement("h4");
-title.textContent="Question "+(i+1)+": "+(q.title||"Coding Question");
+    const description = document.createElement("p");
+    description.textContent = question.description || "";
 
-const description=document.createElement("p");
-description.textContent=q.description||"No description available.";
+    const languages = document.createElement("p");
+    languages.textContent = "Languages: " + (question.languages || []).join(", ");
 
-const languages=document.createElement("div");
-languages.className="languages";
-languages.textContent="Supported Languages: "+
-(Array.isArray(q.languages)?q.languages.join(", "):"Not specified");
+    card.append(heading, description, languages);
+    questionsDiv.appendChild(card);
 
-card.append(title,description,languages);
-box.appendChild(card);
-});
+    const option = document.createElement("option");
+    option.value = String(index);
+    option.textContent = `${index + 1}. ${question.title || "Coding Question"}`;
+    questionSelect.appendChild(option);
+  });
+
+  workspace.style.display = currentQuestions.length ? "block" : "none";
+
+  if (currentQuestions.length) {
+    questionSelect.value = "0";
+    loadSelectedQuestion();
+  }
 }
 </script>
 
