@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -37,52 +36,17 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .question p{white-space:pre-wrap;line-height:1.8;color:#d4eafa}
 .languages{color:#55dfff;margin-top:12px}
 footer{text-align:center;padding:25px;margin-top:40px;background:#020812;border-top:1px solid #087eae;color:#9edfff;letter-spacing:2px}
-@media(max-width:750px){.content{grid-template-columns:1fr}.hero{padding:48px 15px}.container{margin:20px auto}}
 
+.workspace{margin-top:18px;padding:15px;background:#061426;border:1px solid #087eae;display:none}
+.workspace select{width:100%;padding:12px;margin:12px 0;background:#102b4a;color:white;border:1px solid #087eae}
+.code-editor{width:100%;min-height:300px;padding:15px;background:#020812;color:#7fffd4;border:1px solid #087eae;font-family:monospace;font-size:15px;line-height:1.6;resize:vertical;tab-size:4}
+.fullscreen-btn{max-width:250px;display:block;margin:15px auto}
+#testArea:fullscreen{background:#030914;color:#e5faff;overflow-y:auto;padding:20px;width:100%;height:100%}
 
-#testArea:fullscreen {
-  background:#030914;
-  color:#e5faff;
-  overflow-y:auto;
-  padding:20px;
-  width:100%;
-  height:100%;
-}
-
-.workspace {
-  margin-top:18px;
-  padding:15px;
-  background:#061426;
-  border:1px solid #087eae;
-}
-
-.workspace select {
-  width:100%;
-  padding:12px;
-  margin:12px 0;
-  background:#102b4a;
-  color:white;
-  border:1px solid #087eae;
-}
-
-.code-editor {
-  width:100%;
-  min-height:300px;
-  padding:15px;
-  background:#020812;
-  color:#7fffd4;
-  border:1px solid #087eae;
-  font-family:monospace;
-  font-size:15px;
-  line-height:1.6;
-  resize:vertical;
-  tab-size:4;
-}
-
-.fullscreen-btn {
-  max-width:250px;
-  display:block;
-  margin:15px auto;
+@media(max-width:750px){
+.content{grid-template-columns:1fr}
+.hero{padding:48px 15px}
+.container{margin:20px auto}
 }
 </style>
 </head>
@@ -138,6 +102,7 @@ Participants will face programming challenges and demonstrate their technical sk
 
 <button type="submit">REGISTER NOW</button>
 </form>
+
 <div class="status" id="registrationStatus"></div>
 
 <hr style="margin:30px 0;border-color:#087eae">
@@ -161,51 +126,47 @@ Participants will face programming challenges and demonstrate their technical sk
 </div>
 
 <section class="card" id="testArea">
+
 <div id="waiting">
 <h3>REGISTRATION VERIFIED</h3>
 <p>Your Code Clash registration is confirmed.</p>
 <p id="testMessage">Waiting for Admin to start the test...</p>
 <p>Please stay on this page.</p>
 </div>
+
 <div id="activeTest" style="display:none">
 <h3>CODE CLASH TEST STARTED</h3>
 <p id="testInfo" class="description"></p>
 <div id="questions"></div>
-  
+
 <div class="workspace" id="codingWorkspace">
+<h3>CODING WORKSPACE</h3>
 
-  <h3>CODING WORKSPACE</h3>
+<button type="button" class="fullscreen-btn" id="fullscreenButton">
+ENTER FULL SCREEN
+</button>
 
-  <button type="button" class="fullscreen-btn"
-    onclick="document.getElementById('testArea').requestFullscreen()">
-    ENTER FULL SCREEN
-  </button>
+<label>Select Question</label>
+<select id="questionSelect">
+<option value="">Select a question</option>
+</select>
 
-  <label>Select Question</label>
-  <select id="questionSelect">
-    <option value="">Select a question</option>
-  </select>
+<label>Select Programming Language</label>
+<select id="languageSelect">
+<option value="c">C</option>
+<option value="cpp">C++</option>
+<option value="java">Java</option>
+<option value="python">Python</option>
+</select>
 
-  <label>Select Programming Language</label>
-  <select id="languageSelect">
-    <option value="c">C</option>
-    <option value="cpp">C++</option>
-    <option value="java">Java</option>
-    <option value="python">Python</option>
-  </select>
+<label>Write Your Program</label>
+<textarea id="codeEditor" class="code-editor"
+placeholder="Write your program here..."
+spellcheck="false"></textarea>
 
-  <label>Write Your Program</label>
-  <textarea
-    id="codeEditor"
-    class="code-editor"
-    placeholder="Write your program here..."
-    spellcheck="false"
-  ></textarea>
-
-  <p id="editorStatus" style="color:#55eaff;margin-top:12px">
-    Select a question to start coding.
-  </p>
-
+<p id="editorStatus" style="color:#55eaff;margin-top:12px">
+Select a question to start coding.
+</p>
 </div>
 
 </div>
@@ -217,8 +178,14 @@ Participants will face programming challenges and demonstrate their technical sk
 
 <script type="module">
 import {db} from "./firebase.js";
+
 import {
- collection,addDoc,serverTimestamp,query,where,getDocs
+ collection,
+ addDoc,
+ serverTimestamp,
+ query,
+ where,
+ getDocs
 } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
 
 const API="https://technovate-api.chvinayakareddy.workers.dev";
@@ -229,58 +196,69 @@ const verifyForm=document.getElementById("verifyForm");
 const verifyStatus=document.getElementById("verifyStatus");
 const verifyButton=document.getElementById("verifyButton");
 
+const questionSelect=document.getElementById("questionSelect");
+const languageSelect=document.getElementById("languageSelect");
+const codeEditor=document.getElementById("codeEditor");
+
 let student=null;
+let currentQuestions=[];
+let currentQuestionIndex=-1;
+const codeDrafts={};
 
-let currentQuestions = [];
-let currentQuestionIndex = -1;
-const codeDrafts = {};
-
-function saveCurrentDraft() {
-  const editor = document.getElementById("codeEditor");
-  const language = document.getElementById("languageSelect");
-
-  if (currentQuestionIndex < 0 || !editor || !language) return;
-
-  const key = `${currentQuestionIndex}:${language.value}`;
-  codeDrafts[key] = editor.value;
-}
-
-function loadSelectedQuestion() {
-  const questionSelect = document.getElementById("questionSelect");
-  const editor = document.getElementById("codeEditor");
-  const status = document.getElementById("editorStatus");
-  const language = document.getElementById("languageSelect");
-
-  if (!questionSelect || !editor || !language) return;
-
-  currentQuestionIndex = Number(questionSelect.value);
-
-  if (questionSelect.value === "") {
-    currentQuestionIndex = -1;
-    editor.value = "";
-    return;
-  }
-
-  const key = `${currentQuestionIndex}:${language.value}`;
-  editor.value = codeDrafts[key] || "";
-
-  if (status) status.textContent = "You can now write your program.";
-}
-
-document.getElementById("questionSelect").addEventListener("change", () => {
-  saveCurrentDraft();
-  loadSelectedQuestion();
-});
-
-document.getElementById("languageSelect").addEventListener("change", () => {
-  saveCurrentDraft();
-  loadSelectedQuestion();
-});
-
-document.getElementById("codeEditor").addEventListener("input", saveCurrentDraft);
-  
 let polling=false;
 let testOpened=false;
+
+function saveCurrentDraft(){
+if(currentQuestionIndex<0)return;
+
+const key=currentQuestionIndex+":"+languageSelect.value;
+codeDrafts[key]=codeEditor.value;
+}
+
+function loadSelectedQuestion(){
+
+if(questionSelect.value===""){
+currentQuestionIndex=-1;
+codeEditor.value="";
+document.getElementById("editorStatus").textContent=
+"Select a question to start coding.";
+return;
+}
+
+currentQuestionIndex=Number(questionSelect.value);
+
+const key=currentQuestionIndex+":"+languageSelect.value;
+codeEditor.value=codeDrafts[key] || "";
+
+document.getElementById("editorStatus").textContent=
+"Write your program for the selected question.";
+}
+
+questionSelect.addEventListener("change",()=>{
+saveCurrentDraft();
+loadSelectedQuestion();
+});
+
+languageSelect.addEventListener("change",()=>{
+saveCurrentDraft();
+loadSelectedQuestion();
+});
+
+codeEditor.addEventListener("input",saveCurrentDraft);
+
+document.getElementById("fullscreenButton").addEventListener("click",async()=>{
+const area=document.getElementById("testArea");
+
+try{
+if(!document.fullscreenElement){
+await area.requestFullscreen();
+}else{
+await document.exitFullscreen();
+}
+}catch(error){
+alert("Full screen is not available in this browser. Please continue in normal view.");
+}
+});
 
 registrationForm.addEventListener("submit",async(e)=>{
 e.preventDefault();
@@ -299,6 +277,7 @@ createdAt:serverTimestamp()
 };
 
 try{
+
 const existing=await getDocs(query(
 collection(db,"registrations"),
 where("event","==","Code Clash"),
@@ -312,6 +291,7 @@ await addDoc(collection(db,"registrations"),data);
 registrationStatus.textContent="Registration successful! Now verify in the TEST section.";
 registrationForm.reset();
 }
+
 }catch(error){
 console.error(error);
 registrationStatus.textContent="Registration failed. Please try again.";
@@ -333,6 +313,7 @@ verifyButton.textContent="VERIFYING...";
 verifyStatus.style.display="none";
 
 try{
+
 const response=await fetch(API+"/verify-code-clash",{
 method:"POST",
 headers:{"Content-Type":"application/json"},
@@ -361,17 +342,21 @@ setInterval(checkTestStatus,5000);
 }
 
 }catch(error){
+
 verifyStatus.textContent=error.message || "Unable to verify registration.";
 verifyStatus.style.display="block";
+
 verifyButton.disabled=false;
 verifyButton.textContent="VERIFY & ENTER TEST";
 }
 });
 
 async function checkTestStatus(){
+
 if(!student || testOpened)return;
 
 try{
+
 const response=await fetch(API+"/code-clash-status",{
 method:"POST",
 headers:{"Content-Type":"application/json"},
@@ -406,50 +391,74 @@ document.getElementById("testMessage").textContent=
 }
 
 }catch(error){
+
 document.getElementById("testMessage").textContent=
 "Connection issue. Checking again...";
 }
 }
 
-function showQuestions(data) {
-  currentQuestions = data.questions || [];
+function showQuestions(data){
 
-  const questionsDiv = document.getElementById("questions");
-  const questionSelect = document.getElementById("questionSelect");
-  const workspace = document.getElementById("codingWorkspace");
+currentQuestions=data.questions || [];
 
-  questionsDiv.innerHTML = "";
-  questionSelect.innerHTML = '<option value="">Select a question</option>';
+const questionsDiv=document.getElementById("questions");
+const workspace=document.getElementById("codingWorkspace");
 
-  currentQuestions.forEach((question, index) => {
-    const card = document.createElement("div");
-    card.style.cssText = "padding:15px;margin:12px 0;background:#102b4a;border:1px solid #087eae;";
+questionsDiv.innerHTML="";
+questionSelect.innerHTML="";
 
-    const heading = document.createElement("h3");
-    heading.textContent = `${index + 1}. ${question.title || "Coding Question"}`;
+const defaultOption=document.createElement("option");
+defaultOption.value="";
+defaultOption.textContent="Select a question";
+questionSelect.appendChild(defaultOption);
 
-    const description = document.createElement("p");
-    description.textContent = question.description || "";
+currentQuestions.forEach((question,index)=>{
 
-    const languages = document.createElement("p");
-    languages.textContent = "Languages: " + (question.languages || []).join(", ");
+const card=document.createElement("div");
+card.className="question";
 
-    card.append(heading, description, languages);
-    questionsDiv.appendChild(card);
+const heading=document.createElement("h4");
+heading.textContent=(index+1)+". "+(question.title || "Coding Question");
 
-    const option = document.createElement("option");
-    option.value = String(index);
-    option.textContent = `${index + 1}. ${question.title || "Coding Question"}`;
-    questionSelect.appendChild(option);
-  });
+const description=document.createElement("p");
+description.textContent=question.description || "";
 
-  workspace.style.display = currentQuestions.length ? "block" : "none";
+const languages=document.createElement("p");
+languages.className="languages";
+languages.textContent="Languages: "+
+(Array.isArray(question.languages)?question.languages.join(", "):"");
 
-  if (currentQuestions.length) {
-    questionSelect.value = "0";
-    loadSelectedQuestion();
-  }
+card.append(heading,description,languages);
+questionsDiv.appendChild(card);
+
+const option=document.createElement("option");
+option.value=String(index);
+option.textContent=(index+1)+". "+(question.title || "Coding Question");
+questionSelect.appendChild(option);
+
+});
+
+if(currentQuestions.length>0){
+
+document.getElementById("waiting").style.display="none";
+document.getElementById("activeTest").style.display="block";
+
+document.getElementById("testInfo").textContent=
+"Total Questions: "+currentQuestions.length;
+
+workspace.style.display="block";
+
+questionSelect.value="0";
+loadSelectedQuestion();
+
+testOpened=true;
+
+}else{
+document.getElementById("testMessage").textContent=
+"No questions are currently available.";
 }
+}
+
 </script>
 
 </body>
