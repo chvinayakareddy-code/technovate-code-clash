@@ -48,35 +48,12 @@ button:disabled,select:disabled,textarea:disabled{opacity:.45;cursor:not-allowed
 #lockMessage{display:none;padding:15px;margin:15px 0;text-align:center;color:#ffcc80;border:1px solid #ff9800;background:#281b0b}
 #editorStatus{color:#55eaff;margin-top:12px;line-height:1.6}
 .progress{color:#55eaff;font-size:14px;line-height:1.8}
-
-/* COUNTDOWN TIMER */
-.timer-box{
-margin:20px 0;
-padding:18px;
-text-align:center;
-background:#071d32;
-border:2px solid #00cfff;
-border-radius:8px;
-box-shadow:0 0 18px #00cfff33;
-}
-.timer-label{
-color:#55dfff;
-font-size:14px;
-letter-spacing:3px;
-}
-#countdownTimer{
-font-family:Arial,sans-serif;
-font-size:clamp(32px,6vw,48px);
-font-weight:bold;
-color:#55eaff;
-margin-top:8px;
-letter-spacing:3px;
-}
+.timer-box{margin:20px 0;padding:18px;text-align:center;background:#071d32;border:2px solid #00cfff;border-radius:8px;box-shadow:0 0 18px #00cfff33}
+.timer-label{color:#55dfff;font-size:14px;letter-spacing:3px}
+#countdownTimer{font-family:Arial,sans-serif;font-size:clamp(32px,6vw,48px);font-weight:bold;color:#55eaff;margin-top:8px;letter-spacing:3px}
 #countdownTimer.warning{color:#ffcc66}
 #countdownTimer.expired{color:#ff7777}
-
 footer{text-align:center;padding:25px;margin-top:40px;background:#020812;border-top:1px solid #087eae;color:#9edfff;letter-spacing:2px}
-
 @media(max-width:750px){
 .content,.test-layout{grid-template-columns:1fr}
 .hero{padding:48px 15px}
@@ -170,10 +147,8 @@ Participants will face programming challenges and demonstrate their technical sk
 </div>
 
 <div id="activeTest">
-
 <h3>CODE CLASH TEST</h3>
 
-<!-- TIMER DISPLAY -->
 <div class="timer-box">
 <div class="timer-label">TIME REMAINING</div>
 <div id="countdownTimer">--:--</div>
@@ -195,7 +170,6 @@ Participants will face programming challenges and demonstrate their technical sk
 </div>
 
 <div class="workspace" id="codingWorkspace">
-
 <h3>CODING WORKSPACE</h3>
 
 <button type="button" class="fullscreen-btn" id="fullscreenButton">
@@ -220,7 +194,6 @@ spellcheck="false"></textarea>
 <button type="button" class="action-button" id="submitAnswerButton">
 SUBMIT ANSWER & UNLOCK NEXT
 </button>
-
 </div>
 </div>
 </div>
@@ -255,7 +228,6 @@ const languageSelect=document.getElementById("languageSelect");
 const codeEditor=document.getElementById("codeEditor");
 const submitAnswerButton=document.getElementById("submitAnswerButton");
 const editorStatus=document.getElementById("editorStatus");
-
 const countdownTimer=document.getElementById("countdownTimer");
 
 let student=null;
@@ -271,6 +243,9 @@ let testDeadline=null;
 let timeExpired=false;
 let saveInProgress=false;
 let saveAgain=false;
+
+/* NEW: Track the current test session */
+let lastSessionStartAt=null;
 
 let codeDrafts={};
 let submittedQuestions=new Set();
@@ -762,11 +737,13 @@ verifyButton.textContent="VERIFY & ENTER TEST";
 /* ---------------- TEST STATUS ---------------- */
 
 async function checkTestStatus(){
-if(!student || checkingStatus || testStopped)return;
+
+if(!student || checkingStatus)return;
 
 checkingStatus=true;
 
 try{
+
 const response=await fetch(API+"/code-clash-status",{
 method:"POST",
 headers:{"Content-Type":"application/json"},
@@ -787,13 +764,65 @@ return;
 
 if(result.running===true){
 
-setTestDeadline(result);
-
 if(!Array.isArray(result.questions)||result.questions.length===0){
 document.getElementById("testMessage").textContent=
 "Test started. Loading questions...";
 return;
 }
+
+const incomingStart=timestampToMillis(result.startAt);
+
+/* Detect a new Admin START TEST session */
+const isNewSession=
+testStopped &&
+incomingStart!==null &&
+lastSessionStartAt!==null &&
+incomingStart>lastSessionStartAt;
+
+if(isNewSession){
+
+testStopped=false;
+timeExpired=false;
+
+document.getElementById("lockMessage").style.display="none";
+
+questionSelect.disabled=false;
+languageSelect.disabled=false;
+codeEditor.disabled=false;
+submitAnswerButton.disabled=false;
+
+currentQuestions=result.questions;
+
+unlockedCount=Math.max(
+1,
+Math.min(unlockedCount,currentQuestions.length)
+);
+
+updateQuestionList();
+
+if(currentQuestionIndex<0 || currentQuestionIndex>=unlockedCount){
+currentQuestionIndex=0;
+}
+
+questionSelect.value=String(currentQuestionIndex);
+loadSelectedQuestion();
+
+document.getElementById("testInfo").textContent=
+"Test restarted by Admin. Continue your coding.";
+
+editorStatus.textContent=
+"Test restarted. Your previous local drafts are preserved.";
+
+setTestDeadline(result);
+startCountdown();
+
+}
+
+if(incomingStart!==null){
+lastSessionStartAt=incomingStart;
+}
+
+setTestDeadline(result);
 
 if(!testOpened){
 showQuestions(result);
@@ -803,32 +832,51 @@ document.getElementById("testInfo").textContent=
 }
 
 }else if(result.endAt){
+
 lockTest("TEST STOPPED BY ADMIN");
+
 }else{
+
 document.getElementById("testMessage").textContent=
 "Waiting for Admin to start the test...";
+
 }
 
 }catch(error){
+
+console.error("Status check error:",error);
+
 document.getElementById("testMessage").textContent=
 "Connection issue. Checking again...";
+
 }finally{
+
 checkingStatus=false;
+
 }
+
 }
 
 /* ---------------- SHOW QUESTIONS ---------------- */
 
 function showQuestions(data){
+
 currentQuestions=data.questions||[];
 
 if(currentQuestions.length===0)return;
+
+const incomingStart=timestampToMillis(data.startAt);
+
+if(incomingStart!==null){
+lastSessionStartAt=incomingStart;
+}
 
 setTestDeadline(data);
 
 loadProgressLocally();
 
 if(!testOpened){
+
 document.getElementById("waiting").style.display="none";
 document.getElementById("activeTest").style.display="block";
 
@@ -842,19 +890,23 @@ loadSelectedQuestion();
 
 testOpened=true;
 startCountdown();
+
 }
 
 document.getElementById("testInfo").textContent=
 "Total Questions: "+currentQuestions.length+" | Test is running";
+
 }
 
 /* ---------------- LOCK TEST ---------------- */
 
 function lockTest(reason="TEST STOPPED BY ADMIN"){
+
 if(testStopped)return;
 
 clearTimeout(autoSaveTimer);
 clearInterval(timerInterval);
+
 testStopped=true;
 
 document.getElementById("waiting").style.display="none";
@@ -884,6 +936,7 @@ document.getElementById("fullscreenButton").textContent=
 if(document.fullscreenElement){
 document.exitFullscreen().catch(()=>{});
 }
+
 }
 
 </script>
