@@ -12,7 +12,7 @@ body{margin:0;font-family:Georgia,serif;background:#030914;color:#e5faff;overflo
 header{text-align:center;padding:28px 15px;background:linear-gradient(120deg,#030914,#102d50,#030914);border-bottom:1px solid #00cfff}
 header h1{margin:0;font-size:clamp(27px,5vw,45px);letter-spacing:5px;text-shadow:0 0 15px #00cfff}
 header p{color:#55dfff;letter-spacing:4px;font-size:12px}
-.container{max-width:1100px;margin:35px auto;padding:15px}
+.container{max-width:1200px;margin:35px auto;padding:15px}
 .hero{text-align:center;padding:65px 20px;border:1px solid #008fc9;background:radial-gradient(ellipse at center,#123d69,#091b32 65%,#030914);box-shadow:0 0 25px #00cfff22}
 .tag{color:#55eaff;letter-spacing:5px;font-size:12px}
 .hero h2{margin:18px 0;font-size:clamp(38px,8vw,75px);letter-spacing:7px;background:linear-gradient(90deg,#008cff,#fff,#00eaff,#fff,#008cff);background-size:250% auto;color:transparent;background-clip:text;-webkit-background-clip:text}
@@ -24,29 +24,34 @@ header p{color:#55dfff;letter-spacing:4px;font-size:12px}
 .info{line-height:2.2;color:#a9d9f0}
 label{display:block;margin-top:17px;color:#d8f5ff;font-weight:bold}
 input{width:100%;padding:13px;margin-top:8px;border:1px solid #087eae;background:#061426;color:white;font-size:15px;border-radius:3px}
-button{width:100%;padding:15px;margin-top:23px;border:1px solid #00eaff;background:linear-gradient(100deg,#006dce,#00eaff,#008cff);color:#031323;font-weight:bold;letter-spacing:2px;font-size:15px;cursor:pointer}
-button:disabled{opacity:.6;cursor:not-allowed}
+button{padding:13px;margin-top:15px;border:1px solid #00eaff;background:linear-gradient(100deg,#006dce,#00eaff,#008cff);color:#031323;font-weight:bold;letter-spacing:1px;font-size:14px;cursor:pointer}
+button:disabled,select:disabled,textarea:disabled{opacity:.45;cursor:not-allowed}
+.form-button{width:100%;padding:15px;margin-top:23px;font-size:15px;letter-spacing:2px}
 .status{display:none;margin-top:18px;padding:15px;border:1px solid #00cfff;color:#dffaff;line-height:1.7}
 #testArea{display:none;margin-top:30px}
 #waiting{text-align:center;line-height:2}
 #waiting h3{color:#55eaff}
 #testMessage{text-align:center;color:#bcecff;margin:15px 0}
-.question{margin-top:18px;padding:20px;background:#0b2038;border:1px solid #087eae;border-radius:5px}
-.question h4{color:#55eaff;font-size:19px}
-.question p{white-space:pre-wrap;line-height:1.8;color:#d4eafa}
+#activeTest{display:none}
+.test-layout{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px;align-items:start}
+.questions-panel,.workspace{min-width:0;padding:18px;background:#061426;border:1px solid #087eae}
+.question{margin-top:14px;padding:17px;background:#0b2038;border:1px solid #087eae;border-radius:5px}
+.question h4{color:#55eaff;font-size:18px}
+.question p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;color:#d4eafa}
 .languages{color:#55dfff;margin-top:12px}
+.workspace{margin-top:0}
+.workspace select{width:100%;padding:12px;margin:12px 0;background:#102b4a;color:white;border:1px solid #087eae}
+.code-editor{width:100%;min-height:400px;padding:15px;background:#020812;color:#7fffd4;border:1px solid #087eae;font-family:monospace;font-size:15px;line-height:1.6;resize:vertical;tab-size:4}
+.fullscreen-btn{width:100%;display:block;margin:15px auto}
+#testArea:fullscreen{background:#030914;color:#e5faff;overflow-y:auto;padding:20px;width:100%;height:100%}
+#lockMessage{display:none;padding:15px;margin:15px 0;text-align:center;color:#ffcc80;border:1px solid #ff9800;background:#281b0b}
 footer{text-align:center;padding:25px;margin-top:40px;background:#020812;border-top:1px solid #087eae;color:#9edfff;letter-spacing:2px}
 
-.workspace{margin-top:18px;padding:15px;background:#061426;border:1px solid #087eae;display:none}
-.workspace select{width:100%;padding:12px;margin:12px 0;background:#102b4a;color:white;border:1px solid #087eae}
-.code-editor{width:100%;min-height:300px;padding:15px;background:#020812;color:#7fffd4;border:1px solid #087eae;font-family:monospace;font-size:15px;line-height:1.6;resize:vertical;tab-size:4}
-.fullscreen-btn{max-width:250px;display:block;margin:15px auto}
-#testArea:fullscreen{background:#030914;color:#e5faff;overflow-y:auto;padding:20px;width:100%;height:100%}
-
 @media(max-width:750px){
-.content{grid-template-columns:1fr}
+.content,.test-layout{grid-template-columns:1fr}
 .hero{padding:48px 15px}
 .container{margin:20px auto}
+.code-editor{min-height:300px}
 }
 </style>
 </head>
@@ -100,7 +105,7 @@ Participants will face programming challenges and demonstrate their technical sk
 <label>Email ID</label>
 <input name="email" type="email" placeholder="Enter email address" required>
 
-<button type="submit">REGISTER NOW</button>
+<button class="form-button" type="submit">REGISTER NOW</button>
 </form>
 
 <div class="status" id="registrationStatus"></div>
@@ -117,7 +122,7 @@ Participants will face programming challenges and demonstrate their technical sk
 <label>Registration Number</label>
 <input id="studentRegNo" required maxlength="30" placeholder="Registration number">
 
-<button type="submit" id="verifyButton">VERIFY & ENTER TEST</button>
+<button class="form-button" type="submit" id="verifyButton">VERIFY & ENTER TEST</button>
 </form>
 
 <div class="status" id="verifyStatus" role="status"></div>
@@ -134,12 +139,25 @@ Participants will face programming challenges and demonstrate their technical sk
 <p>Please stay on this page.</p>
 </div>
 
-<div id="activeTest" style="display:none">
-<h3>CODE CLASH TEST STARTED</h3>
+<div id="activeTest">
+
+<h3>CODE CLASH TEST</h3>
 <p id="testInfo" class="description"></p>
+
+<div id="lockMessage">
+<strong>TEST STOPPED BY ADMIN</strong>
+<p>Your coding workspace is now locked.</p>
+</div>
+
+<div class="test-layout">
+
+<div class="questions-panel">
+<h3>CODING QUESTIONS</h3>
 <div id="questions"></div>
+</div>
 
 <div class="workspace" id="codingWorkspace">
+
 <h3>CODING WORKSPACE</h3>
 
 <button type="button" class="fullscreen-btn" id="fullscreenButton">
@@ -153,10 +171,10 @@ ENTER FULL SCREEN
 
 <label>Select Programming Language</label>
 <select id="languageSelect">
-<option value="c">C</option>
-<option value="cpp">C++</option>
-<option value="java">Java</option>
-<option value="python">Python</option>
+<option value="C">C</option>
+<option value="C++">C++</option>
+<option value="Java">Java</option>
+<option value="Python">Python</option>
 </select>
 
 <label>Write Your Program</label>
@@ -167,8 +185,9 @@ spellcheck="false"></textarea>
 <p id="editorStatus" style="color:#55eaff;margin-top:12px">
 Select a question to start coding.
 </p>
-</div>
 
+</div>
+</div>
 </div>
 </section>
 
@@ -203,13 +222,14 @@ const codeEditor=document.getElementById("codeEditor");
 let student=null;
 let currentQuestions=[];
 let currentQuestionIndex=-1;
-const codeDrafts={};
-
 let polling=false;
+let checkingStatus=false;
 let testOpened=false;
+let testStopped=false;
+let codeDrafts={};
 
 function saveCurrentDraft(){
-if(currentQuestionIndex<0)return;
+if(testStopped || currentQuestionIndex<0)return;
 
 const key=currentQuestionIndex+":"+languageSelect.value;
 codeDrafts[key]=codeEditor.value;
@@ -231,6 +251,7 @@ const key=currentQuestionIndex+":"+languageSelect.value;
 codeEditor.value=codeDrafts[key] || "";
 
 document.getElementById("editorStatus").textContent=
+testStopped ? "Test stopped. Editing is disabled." :
 "Write your program for the selected question.";
 }
 
@@ -260,6 +281,11 @@ alert("Full screen is not available in this browser. Please continue in normal v
 }
 });
 
+document.addEventListener("fullscreenchange",()=>{
+document.getElementById("fullscreenButton").textContent=
+document.fullscreenElement ? "EXIT FULL SCREEN" : "ENTER FULL SCREEN";
+});
+
 registrationForm.addEventListener("submit",async(e)=>{
 e.preventDefault();
 
@@ -277,7 +303,6 @@ createdAt:serverTimestamp()
 };
 
 try{
-
 const existing=await getDocs(query(
 collection(db,"registrations"),
 where("event","==","Code Clash"),
@@ -291,7 +316,6 @@ await addDoc(collection(db,"registrations"),data);
 registrationStatus.textContent="Registration successful! Now verify in the TEST section.";
 registrationForm.reset();
 }
-
 }catch(error){
 console.error(error);
 registrationStatus.textContent="Registration failed. Please try again.";
@@ -313,7 +337,6 @@ verifyButton.textContent="VERIFYING...";
 verifyStatus.style.display="none";
 
 try{
-
 const response=await fetch(API+"/verify-code-clash",{
 method:"POST",
 headers:{"Content-Type":"application/json"},
@@ -331,21 +354,17 @@ student={name,regNo};
 verifyForm.style.display="none";
 verifyStatus.textContent="Verification successful!";
 verifyStatus.style.display="block";
-
 document.getElementById("testArea").style.display="block";
-
-await checkTestStatus();
 
 if(!polling){
 polling=true;
+await checkTestStatus();
 setInterval(checkTestStatus,5000);
 }
 
 }catch(error){
-
 verifyStatus.textContent=error.message || "Unable to verify registration.";
 verifyStatus.style.display="block";
-
 verifyButton.disabled=false;
 verifyButton.textContent="VERIFY & ENTER TEST";
 }
@@ -353,10 +372,11 @@ verifyButton.textContent="VERIFY & ENTER TEST";
 
 async function checkTestStatus(){
 
-if(!student || testOpened)return;
+if(!student || checkingStatus || testStopped)return;
+
+checkingStatus=true;
 
 try{
-
 const response=await fetch(API+"/code-clash-status",{
 method:"POST",
 headers:{"Content-Type":"application/json"},
@@ -383,17 +403,25 @@ document.getElementById("testMessage").textContent=
 return;
 }
 
+if(!testOpened){
 showQuestions(result);
+}else{
+document.getElementById("testInfo").textContent=
+"Total Questions: "+currentQuestions.length+" | Test is running";
+}
 
+}else if(result.endAt){
+lockTest();
 }else{
 document.getElementById("testMessage").textContent=
 "Waiting for Admin to start the test...";
 }
 
 }catch(error){
-
 document.getElementById("testMessage").textContent=
 "Connection issue. Checking again...";
+}finally{
+checkingStatus=false;
 }
 }
 
@@ -402,9 +430,6 @@ function showQuestions(data){
 currentQuestions=data.questions || [];
 
 const questionsDiv=document.getElementById("questions");
-const workspace=document.getElementById("codingWorkspace");
-
-questionsDiv.innerHTML="";
 questionSelect.innerHTML="";
 
 const defaultOption=document.createElement("option");
@@ -439,26 +464,46 @@ questionSelect.appendChild(option);
 });
 
 if(currentQuestions.length>0){
-
 document.getElementById("waiting").style.display="none";
 document.getElementById("activeTest").style.display="block";
 
 document.getElementById("testInfo").textContent=
-"Total Questions: "+currentQuestions.length;
+"Total Questions: "+currentQuestions.length+" | Test is running";
 
-workspace.style.display="block";
+document.getElementById("codingWorkspace").style.display="block";
 
 questionSelect.value="0";
 loadSelectedQuestion();
 
 testOpened=true;
-
-}else{
-document.getElementById("testMessage").textContent=
-"No questions are currently available.";
 }
 }
 
+function lockTest(){
+
+if(testStopped)return;
+
+testStopped=true;
+
+document.getElementById("waiting").style.display="none";
+document.getElementById("activeTest").style.display="block";
+document.getElementById("lockMessage").style.display="block";
+document.getElementById("testInfo").textContent="Test has been stopped by Admin.";
+
+questionSelect.disabled=true;
+languageSelect.disabled=true;
+codeEditor.disabled=true;
+
+document.getElementById("editorStatus").textContent=
+"Test stopped. Your coding workspace is locked.";
+
+document.getElementById("fullscreenButton").textContent=
+"EXIT FULL SCREEN";
+
+if(document.fullscreenElement){
+document.exitFullscreen().catch(()=>{});
+}
+}
 </script>
 
 </body>
