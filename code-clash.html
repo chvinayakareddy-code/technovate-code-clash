@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,371 +9,308 @@
 
 <style>
 *{box-sizing:border-box}
-
-body{
- margin:0;
- font-family:Georgia,serif;
- background:#030914;
- color:#e5faff;
- overflow-x:hidden;
-}
-
-header{
- text-align:center;
- padding:28px 15px;
- background:linear-gradient(120deg,#030914,#102d50,#030914);
- border-bottom:1px solid #00cfff;
- position:relative;
- z-index:2;
-}
-
-header h1{
- margin:0;
- font-size:clamp(27px,5vw,45px);
- letter-spacing:5px;
- color:#e7faff;
- text-shadow:0 0 15px #00cfff;
-}
-
-header p{
- color:#55dfff;
- letter-spacing:4px;
- font-size:12px;
-}
-
-.container{
- max-width:1100px;
- margin:35px auto;
- padding:15px;
- position:relative;
- z-index:1;
-}
-
-.hero{
- text-align:center;
- padding:65px 20px;
- position:relative;
- overflow:hidden;
- border:1px solid #008fc9;
- background:radial-gradient(ellipse at center,#123d69,#091b32 65%,#030914);
- box-shadow:0 0 25px #00cfff22;
- animation:fadeUp 1.2s ease;
-}
-
-.hero:before,.hero:after{
- content:"";
- position:absolute;
- width:150px;
- height:150px;
- border:1px solid #00dfff;
- transform:rotate(45deg);
- opacity:.35;
-}
-
-.hero:before{top:-110px;left:-60px}
-.hero:after{bottom:-110px;right:-60px}
-
-.tag{
- color:#55eaff;
- letter-spacing:5px;
- font-size:12px;
-}
-
-.hero h2{
- margin:18px 0;
- font-size:clamp(38px,8vw,75px);
- letter-spacing:7px;
- background:linear-gradient(90deg,#008cff,#ffffff,#00eaff,#ffffff,#008cff);
- background-size:250% auto;
- color:transparent;
- background-clip:text;
- -webkit-background-clip:text;
- animation:chrome 5s linear infinite,titleReveal 1.4s ease;
-}
-
-.hero p{
- color:#c8edff;
- font-size:17px;
- line-height:1.9;
-}
-
-.content{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:25px;
- margin-top:30px;
-}
-
-.card{
- position:relative;
- background:linear-gradient(145deg,#102b4a,#071323);
- border:1px solid #087eae;
- padding:28px;
- box-shadow:0 0 22px #0009, inset 0 0 15px #00cfff08;
- animation:fadeUp 1.5s ease both;
-}
-
-.card:before{
- content:"";
- position:absolute;
- inset:6px;
- border:1px solid #00dfff20;
- pointer-events:none;
-}
-
-.card h3{
- color:#55eaff;
- font-size:25px;
- border-bottom:1px solid #087eae;
- padding-bottom:12px;
-}
-
-.description{
- font-size:17px;
- line-height:1.9;
- color:#c8e5f5;
-}
-
-.info{
- line-height:2.2;
- color:#a9d9f0;
-}
-
-label{
- display:block;
- margin-top:17px;
- color:#d8f5ff;
- font-weight:bold;
-}
-
-input{
- width:100%;
- padding:13px;
- margin-top:8px;
- border:1px solid #087eae;
- background:#061426;
- color:white;
- font-size:15px;
- border-radius:3px;
- transition:.3s;
-}
-
-input:focus{
- outline:none;
- border-color:#00eaff;
- box-shadow:0 0 12px #00cfff55;
-}
-
-button{
- width:100%;
- padding:15px;
- margin-top:23px;
- border:1px solid #00eaff;
- background:linear-gradient(100deg,#006dce,#00eaff,#008cff);
- background-size:200% auto;
- color:#031323;
- font-weight:bold;
- letter-spacing:3px;
- font-size:15px;
- cursor:pointer;
- transition:.4s;
-}
-
-button:hover{
- background-position:right center;
- box-shadow:0 0 20px #00dfff88;
- transform:translateY(-3px);
-}
-
-.status{
- display:none;
- margin-top:18px;
- padding:15px;
- border:1px solid #00cfff;
- color:#dffaff;
- line-height:1.7;
-}
-
-footer{
- text-align:center;
- padding:25px;
- margin-top:40px;
- background:#020812;
- border-top:1px solid #087eae;
- color:#9edfff;
- letter-spacing:2px;
-}
-
-.particle{
- position:fixed;
- bottom:-10px;
- width:3px;
- height:3px;
- background:#00eaff;
- border-radius:50%;
- opacity:.6;
- pointer-events:none;
- box-shadow:0 0 7px #00dfff;
- animation:floatUp linear infinite;
-}
-
-@keyframes chrome{
- to{background-position:250% center}
-}
-
-@keyframes fadeUp{
- from{opacity:0;transform:translateY(30px)}
- to{opacity:1;transform:translateY(0)}
-}
-
-@keyframes titleReveal{
- from{opacity:0;letter-spacing:20px}
- to{opacity:1;letter-spacing:7px}
-}
-
-@keyframes floatUp{
- 0%{transform:translateY(0);opacity:0}
- 20%{opacity:.7}
- 100%{transform:translateY(-110vh);opacity:0}
-}
-
-@media(max-width:750px){
- .content{grid-template-columns:1fr}
- .hero{padding:48px 15px}
- .hero h2{letter-spacing:3px}
- .container{margin:20px auto}
-}
+body{margin:0;font-family:Georgia,serif;background:#030914;color:#e5faff;overflow-x:hidden}
+header{text-align:center;padding:28px 15px;background:linear-gradient(120deg,#030914,#102d50,#030914);border-bottom:1px solid #00cfff}
+header h1{margin:0;font-size:clamp(27px,5vw,45px);letter-spacing:5px;text-shadow:0 0 15px #00cfff}
+header p{color:#55dfff;letter-spacing:4px;font-size:12px}
+.container{max-width:1100px;margin:35px auto;padding:15px}
+.hero{text-align:center;padding:65px 20px;border:1px solid #008fc9;background:radial-gradient(ellipse at center,#123d69,#091b32 65%,#030914);box-shadow:0 0 25px #00cfff22}
+.tag{color:#55eaff;letter-spacing:5px;font-size:12px}
+.hero h2{margin:18px 0;font-size:clamp(38px,8vw,75px);letter-spacing:7px;background:linear-gradient(90deg,#008cff,#fff,#00eaff,#fff,#008cff);background-size:250% auto;color:transparent;background-clip:text;-webkit-background-clip:text}
+.hero p{color:#c8edff;font-size:17px;line-height:1.9}
+.content{display:grid;grid-template-columns:1fr 1fr;gap:25px;margin-top:30px}
+.card{background:linear-gradient(145deg,#102b4a,#071323);border:1px solid #087eae;padding:28px;box-shadow:0 0 22px #0009}
+.card h3{color:#55eaff;font-size:25px;border-bottom:1px solid #087eae;padding-bottom:12px}
+.description{font-size:17px;line-height:1.9;color:#c8e5f5}
+.info{line-height:2.2;color:#a9d9f0}
+label{display:block;margin-top:17px;color:#d8f5ff;font-weight:bold}
+input{width:100%;padding:13px;margin-top:8px;border:1px solid #087eae;background:#061426;color:white;font-size:15px;border-radius:3px}
+button{width:100%;padding:15px;margin-top:23px;border:1px solid #00eaff;background:linear-gradient(100deg,#006dce,#00eaff,#008cff);color:#031323;font-weight:bold;letter-spacing:2px;font-size:15px;cursor:pointer}
+button:disabled{opacity:.6;cursor:not-allowed}
+.status{display:none;margin-top:18px;padding:15px;border:1px solid #00cfff;color:#dffaff;line-height:1.7}
+#testArea{display:none;margin-top:30px}
+#waiting{text-align:center;line-height:2}
+#waiting h3{color:#55eaff}
+#testMessage{text-align:center;color:#bcecff;margin:15px 0}
+.question{margin-top:18px;padding:20px;background:#0b2038;border:1px solid #087eae;border-radius:5px}
+.question h4{color:#55eaff;font-size:19px}
+.question p{white-space:pre-wrap;line-height:1.8;color:#d4eafa}
+.languages{color:#55dfff;margin-top:12px}
+footer{text-align:center;padding:25px;margin-top:40px;background:#020812;border-top:1px solid #087eae;color:#9edfff;letter-spacing:2px}
+@media(max-width:750px){.content{grid-template-columns:1fr}.hero{padding:48px 15px}.container{margin:20px auto}}
 </style>
 </head>
 
 <body>
 
 <header>
- <h1>TECHNOVATE 2027</h1>
- <p>INNOVATION • CREATIVITY • TECHNOLOGY</p>
+<h1>TECHNOVATE 2027</h1>
+<p>INNOVATION • CREATIVITY • TECHNOLOGY</p>
 </header>
 
 <div class="container">
 
- <section class="hero">
-  <div class="tag">THE GRAND TECHNICAL EVENT</div>
-  <h2>CODE CLASH</h2>
-  <p>
-   Think Logically. Code Creatively. Solve Efficiently.<br>
-   Challenge your programming knowledge and showcase
-   your problem-solving skills.
-  </p>
- </section>
+<section class="hero">
+<div class="tag">THE GRAND TECHNICAL EVENT</div>
+<h2>CODE CLASH</h2>
+<p>
+Think Logically. Code Creatively. Solve Efficiently.<br>
+Challenge your programming knowledge and showcase your problem-solving skills.
+</p>
+</section>
 
- <div class="content">
+<div class="content">
 
-  <section class="card">
-   <h3>About the Event</h3>
+<section class="card">
+<h3>About the Event</h3>
+<p class="description">
+Code Clash is an individual programming competition designed to test coding knowledge, logical thinking and problem-solving abilities.
+Participants will face programming challenges and demonstrate their technical skills.
+</p>
+<div class="info">
+<b>Participation:</b> Individual<br>
+<b>Registration:</b> Online<br>
+<b>Event:</b> Programming Competition
+</div>
+</section>
 
-   <p class="description">
-    Code Clash is an individual programming competition
-    designed to test coding knowledge, logical thinking
-    and problem-solving abilities.
-    Participants will face programming challenges and
-    demonstrate their technical skills.
-   </p>
+<section class="card">
+<h3>Individual Registration</h3>
 
-   <div class="info">
-    <b>Participation:</b> Individual<br>
-    <b>Registration:</b> Online<br>
-    <b>Event:</b> Programming Competition
-   </div>
-  </section>
+<form id="codeClashForm">
+<label>Full Name</label>
+<input name="name" placeholder="Enter your full name" required>
 
-  <section class="card">
-   <h3>Individual Registration</h3>
+<label>Registration Number</label>
+<input name="regNo" placeholder="Enter registration number" required>
 
-   <form id="codeClashForm">
+<label>Branch</label>
+<input name="branch" placeholder="Enter your branch" required>
 
-    <label>Full Name</label>
-    <input name="name" placeholder="Enter your full name" required>
+<label>Email ID</label>
+<input name="email" type="email" placeholder="Enter email address" required>
 
-    <label>Registration Number</label>
-    <input name="regNo" placeholder="Enter registration number" required>
+<button type="submit">REGISTER NOW</button>
+</form>
+<div class="status" id="registrationStatus"></div>
 
-    <label>Branch</label>
-    <input name="branch" placeholder="Enter your branch" required>
+<hr style="margin:30px 0;border-color:#087eae">
 
-    <label>Email ID</label>
-    <input name="email" type="email" placeholder="Enter email address" required>
+<h3>TEST</h3>
+<p class="description">Already registered? Verify your registration to enter Code Clash.</p>
 
-    <button type="submit">REGISTER NOW</button>
-   </form>
+<form id="verifyForm">
+<label>Full Name</label>
+<input id="studentName" required maxlength="120" placeholder="Registered full name">
 
-   <div class="status" id="status">
-    <b>Registration Details Checked!</b><br>
-    Basic form validation successful.
-    Actual registration confirmation is pending because database connection is not configured.
-   </div>
-  </section>
+<label>Registration Number</label>
+<input id="studentRegNo" required maxlength="30" placeholder="Registration number">
 
- </div>
+<button type="submit" id="verifyButton">VERIFY & ENTER TEST</button>
+</form>
+
+<div class="status" id="verifyStatus" role="status"></div>
+</section>
+
 </div>
 
-<footer>
- TECHNOVATE 2027 | CODE CLASH
-</footer>
+<section class="card" id="testArea">
+<div id="waiting">
+<h3>REGISTRATION VERIFIED</h3>
+<p>Your Code Clash registration is confirmed.</p>
+<p id="testMessage">Waiting for Admin to start the test...</p>
+<p>Please stay on this page.</p>
+</div>
+<div id="activeTest" style="display:none">
+<h3>CODE CLASH TEST STARTED</h3>
+<p id="testInfo" class="description"></p>
+<div id="questions"></div>
+</div>
+</section>
+
+</div>
+
+<footer>TECHNOVATE 2027 | CODE CLASH</footer>
 
 <script type="module">
-import { db } from "./firebase.js";
+import {db} from "./firebase.js";
 import {
-  collection,
-  addDoc,
-  serverTimestamp
+ collection,addDoc,serverTimestamp,query,where,getDocs
 } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
 
-const form = document.getElementById("codeClashForm");
-const status = document.getElementById("status");
+const API="https://technovate-api.chvinayakareddy.workers.dev";
 
-form.addEventListener("submit", async function(e) {
-  e.preventDefault();
+const registrationForm=document.getElementById("codeClashForm");
+const registrationStatus=document.getElementById("registrationStatus");
+const verifyForm=document.getElementById("verifyForm");
+const verifyStatus=document.getElementById("verifyStatus");
+const verifyButton=document.getElementById("verifyButton");
 
-  if (!form.reportValidity()) return;
+let student=null;
+let polling=false;
+let testOpened=false;
 
-  const button = form.querySelector('button[type="submit"]');
-  button.disabled = true;
-  button.textContent = "SUBMITTING...";
+registrationForm.addEventListener("submit",async(e)=>{
+e.preventDefault();
 
-  const data = {
-    name: form.elements["name"].value.trim(),
-    regNo: form.elements["regNo"].value.trim(),
-    branch: form.elements["branch"].value.trim(),
-    email: form.elements["email"].value.trim(),
-    event: "Code Clash",
-    createdAt: serverTimestamp()
-  };
+const button=registrationForm.querySelector("button");
+button.disabled=true;
+button.textContent="SUBMITTING...";
 
-  try {
-    await addDoc(collection(db, "registrations"), data);
+const data={
+name:registrationForm.elements.name.value.trim(),
+regNo:registrationForm.elements.regNo.value.trim().toUpperCase(),
+branch:registrationForm.elements.branch.value.trim(),
+email:registrationForm.elements.email.value.trim(),
+event:"Code Clash",
+createdAt:serverTimestamp()
+};
 
-    status.textContent = "Registration successful!";
-    status.style.display = "block";
-    form.reset();
-  } catch (error) {
-    console.error(error);
-    status.textContent = "Registration failed. Please try again.";
-    status.style.display = "block";
-  } finally {
-    button.disabled = false;
-    button.textContent = "REGISTER NOW";
-  }
+try{
+const existing=await getDocs(query(
+collection(db,"registrations"),
+where("event","==","Code Clash"),
+where("regNo","==",data.regNo)
+));
+
+if(!existing.empty){
+registrationStatus.textContent="This registration number is already registered.";
+}else{
+await addDoc(collection(db,"registrations"),data);
+registrationStatus.textContent="Registration successful! Now verify in the TEST section.";
+registrationForm.reset();
+}
+}catch(error){
+console.error(error);
+registrationStatus.textContent="Registration failed. Please try again.";
+}
+
+registrationStatus.style.display="block";
+button.disabled=false;
+button.textContent="REGISTER NOW";
 });
 
-for (let i = 0; i < 22; i++) {
-  const particle = document.createElement("div");
-  particle.className = "particle";
-  particle.style.left = Math.random() * 100 + "%";
-  particle.style.animationDuration = (5 + Math.random() * 8) + "s";
-  particle.style.animationDelay = Math.random() * 8 + "s";
-  document.body.appendChild(particle);
+verifyForm.addEventListener("submit",async(e)=>{
+e.preventDefault();
+
+const name=document.getElementById("studentName").value.trim();
+const regNo=document.getElementById("studentRegNo").value.trim().toUpperCase();
+
+verifyButton.disabled=true;
+verifyButton.textContent="VERIFYING...";
+verifyStatus.style.display="none";
+
+try{
+const response=await fetch(API+"/verify-code-clash",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({name,regNo})
+});
+
+const result=await response.json();
+
+if(!response.ok || result.verified!==true){
+throw new Error(result.message || "Registration not found.");
+}
+
+student={name,regNo};
+
+verifyForm.style.display="none";
+verifyStatus.textContent="Verification successful!";
+verifyStatus.style.display="block";
+
+document.getElementById("testArea").style.display="block";
+
+await checkTestStatus();
+
+if(!polling){
+polling=true;
+setInterval(checkTestStatus,5000);
+}
+
+}catch(error){
+verifyStatus.textContent=error.message || "Unable to verify registration.";
+verifyStatus.style.display="block";
+verifyButton.disabled=false;
+verifyButton.textContent="VERIFY & ENTER TEST";
+}
+});
+
+async function checkTestStatus(){
+if(!student || testOpened)return;
+
+try{
+const response=await fetch(API+"/code-clash-status",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify(student)
+});
+
+const result=await response.json();
+
+if(!response.ok){
+throw new Error("Status check failed");
+}
+
+if(result.verified!==true){
+document.getElementById("testMessage").textContent=
+"Registration verification failed. Contact Admin.";
+return;
+}
+
+if(result.running===true){
+
+if(!Array.isArray(result.questions) || result.questions.length===0){
+document.getElementById("testMessage").textContent=
+"Test started. Loading questions...";
+return;
+}
+
+showQuestions(result);
+
+}else{
+document.getElementById("testMessage").textContent=
+"Waiting for Admin to start the test...";
+}
+
+}catch(error){
+document.getElementById("testMessage").textContent=
+"Connection issue. Checking again...";
+}
+}
+
+function showQuestions(data){
+testOpened=true;
+
+document.getElementById("waiting").style.display="none";
+document.getElementById("activeTest").style.display="block";
+
+document.getElementById("testInfo").textContent=
+"Duration: "+data.duration+" minutes";
+
+const box=document.getElementById("questions");
+box.innerHTML="";
+
+data.questions.forEach((q,i)=>{
+const card=document.createElement("div");
+card.className="question";
+
+const title=document.createElement("h4");
+title.textContent="Question "+(i+1)+": "+(q.title||"Coding Question");
+
+const description=document.createElement("p");
+description.textContent=q.description||"No description available.";
+
+const languages=document.createElement("div");
+languages.className="languages";
+languages.textContent="Supported Languages: "+
+(Array.isArray(q.languages)?q.languages.join(", "):"Not specified");
+
+card.append(title,description,languages);
+box.appendChild(card);
+});
 }
 </script>
-
 
 </body>
 </html>
