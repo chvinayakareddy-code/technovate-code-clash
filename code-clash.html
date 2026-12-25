@@ -48,6 +48,33 @@ button:disabled,select:disabled,textarea:disabled{opacity:.45;cursor:not-allowed
 #lockMessage{display:none;padding:15px;margin:15px 0;text-align:center;color:#ffcc80;border:1px solid #ff9800;background:#281b0b}
 #editorStatus{color:#55eaff;margin-top:12px;line-height:1.6}
 .progress{color:#55eaff;font-size:14px;line-height:1.8}
+
+/* COUNTDOWN TIMER */
+.timer-box{
+margin:20px 0;
+padding:18px;
+text-align:center;
+background:#071d32;
+border:2px solid #00cfff;
+border-radius:8px;
+box-shadow:0 0 18px #00cfff33;
+}
+.timer-label{
+color:#55dfff;
+font-size:14px;
+letter-spacing:3px;
+}
+#countdownTimer{
+font-family:Arial,sans-serif;
+font-size:clamp(32px,6vw,48px);
+font-weight:bold;
+color:#55eaff;
+margin-top:8px;
+letter-spacing:3px;
+}
+#countdownTimer.warning{color:#ffcc66}
+#countdownTimer.expired{color:#ff7777}
+
 footer{text-align:center;padding:25px;margin-top:40px;background:#020812;border-top:1px solid #087eae;color:#9edfff;letter-spacing:2px}
 
 @media(max-width:750px){
@@ -145,11 +172,18 @@ Participants will face programming challenges and demonstrate their technical sk
 <div id="activeTest">
 
 <h3>CODE CLASH TEST</h3>
+
+<!-- TIMER DISPLAY -->
+<div class="timer-box">
+<div class="timer-label">TIME REMAINING</div>
+<div id="countdownTimer">--:--</div>
+</div>
+
 <p id="testInfo" class="description"></p>
 
 <div id="lockMessage">
-<strong>TEST STOPPED BY ADMIN</strong>
-<p>Your coding workspace is now locked.</p>
+<strong id="lockTitle">TEST STOPPED BY ADMIN</strong>
+<p id="lockDescription">Your coding workspace is now locked.</p>
 </div>
 
 <div class="test-layout">
@@ -222,6 +256,8 @@ const codeEditor=document.getElementById("codeEditor");
 const submitAnswerButton=document.getElementById("submitAnswerButton");
 const editorStatus=document.getElementById("editorStatus");
 
+const countdownTimer=document.getElementById("countdownTimer");
+
 let student=null;
 let currentQuestions=[];
 let currentQuestionIndex=-1;
@@ -230,6 +266,9 @@ let checkingStatus=false;
 let testOpened=false;
 let testStopped=false;
 let autoSaveTimer=null;
+let timerInterval=null;
+let testDeadline=null;
+let timeExpired=false;
 let saveInProgress=false;
 let saveAgain=false;
 
@@ -237,6 +276,88 @@ let codeDrafts={};
 let submittedQuestions=new Set();
 let unlockedCount=1;
 let progressStorageKey="";
+
+/* ---------------- TIMER FUNCTIONS ---------------- */
+
+function timestampToMillis(value){
+if(value===null || value===undefined)return null;
+
+if(typeof value==="number"){
+return value<1000000000000?value*1000:value;
+}
+
+if(typeof value==="object" && value.seconds!==undefined){
+return value.seconds*1000+(value.nanoseconds||0)/1000000;
+}
+
+const parsed=Date.parse(value);
+return Number.isNaN(parsed)?null:parsed;
+}
+
+function setTestDeadline(data){
+let end=timestampToMillis(data.endAt);
+
+if(end===null){
+const start=timestampToMillis(data.startAt);
+const duration=Number(data.duration);
+
+if(start!==null && duration>0){
+end=start+duration*60*1000;
+}
+}
+
+if(end!==null){
+testDeadline=end;
+updateCountdown();
+}
+}
+
+function updateCountdown(){
+if(!testDeadline || testStopped)return;
+
+const remaining=Math.max(0,Math.ceil((testDeadline-Date.now())/1000));
+
+const minutes=Math.floor(remaining/60);
+const seconds=remaining%60;
+
+countdownTimer.textContent=
+String(minutes).padStart(2,"0")+":"+
+String(seconds).padStart(2,"0");
+
+countdownTimer.classList.toggle("warning",remaining<=300 && remaining>0);
+countdownTimer.classList.toggle("expired",remaining===0);
+
+if(remaining===0){
+finishTestByTime();
+}
+}
+
+function startCountdown(){
+clearInterval(timerInterval);
+updateCountdown();
+timerInterval=setInterval(updateCountdown,1000);
+}
+
+async function finishTestByTime(){
+if(timeExpired || testStopped)return;
+
+timeExpired=true;
+clearInterval(timerInterval);
+clearTimeout(autoSaveTimer);
+
+countdownTimer.textContent="00:00";
+countdownTimer.classList.add("expired");
+
+editorStatus.textContent="Time completed. Saving your current answer...";
+
+if(currentQuestionIndex>=0 && codeEditor.value.trim()){
+await saveAnswerToServer(true);
+}
+
+lockTest("TIME COMPLETED");
+}
+
+/* ---------------- LOCAL PROGRESS ---------------- */
 
 function saveProgressLocally(){
 if(!progressStorageKey)return;
@@ -283,6 +404,8 @@ codeDrafts[key]=codeEditor.value;
 
 saveProgressLocally();
 }
+
+/* ---------------- QUESTIONS ---------------- */
 
 function populateLanguages(index){
 const question=currentQuestions[index];
@@ -349,7 +472,6 @@ questionsDiv.replaceChildren(card);
 document.getElementById("progressText").textContent=
 "Unlocked: "+unlockedCount+" / "+currentQuestions.length+
 " | Submitted: "+submittedQuestions.size;
-
 }
 
 function loadSelectedQuestion(){
@@ -381,7 +503,6 @@ submitAnswerButton.textContent=
 currentQuestionIndex===currentQuestions.length-1
 ?"SUBMIT FINAL ANSWER"
 :"SUBMIT ANSWER & UNLOCK NEXT";
-
 }
 
 questionSelect.addEventListener("change",()=>{
@@ -404,6 +525,8 @@ codeEditor.addEventListener("input",()=>{
 saveCurrentDraft();
 scheduleAutoSave();
 });
+
+/* ---------------- AUTO SAVE ---------------- */
 
 function scheduleAutoSave(){
 if(testStopped || currentQuestionIndex<0 || !student)return;
@@ -478,6 +601,8 @@ saveAnswerToServer(false);
 }
 }
 
+/* ---------------- SUBMIT ANSWER ---------------- */
+
 submitAnswerButton.addEventListener("click",async()=>{
 if(testStopped || currentQuestionIndex<0)return;
 
@@ -524,6 +649,8 @@ currentQuestionIndex===currentQuestions.length-1
 }
 });
 
+/* ---------------- FULL SCREEN ---------------- */
+
 document.getElementById("fullscreenButton").addEventListener("click",async()=>{
 const area=document.getElementById("testArea");
 
@@ -542,6 +669,8 @@ document.addEventListener("fullscreenchange",()=>{
 document.getElementById("fullscreenButton").textContent=
 document.fullscreenElement?"EXIT FULL SCREEN":"ENTER FULL SCREEN";
 });
+
+/* ---------------- REGISTRATION ---------------- */
 
 registrationForm.addEventListener("submit",async(e)=>{
 e.preventDefault();
@@ -582,6 +711,8 @@ registrationStatus.style.display="block";
 button.disabled=false;
 button.textContent="REGISTER NOW";
 });
+
+/* ---------------- VERIFICATION ---------------- */
 
 verifyForm.addEventListener("submit",async(e)=>{
 e.preventDefault();
@@ -628,6 +759,8 @@ verifyButton.textContent="VERIFY & ENTER TEST";
 }
 });
 
+/* ---------------- TEST STATUS ---------------- */
+
 async function checkTestStatus(){
 if(!student || checkingStatus || testStopped)return;
 
@@ -654,6 +787,8 @@ return;
 
 if(result.running===true){
 
+setTestDeadline(result);
+
 if(!Array.isArray(result.questions)||result.questions.length===0){
 document.getElementById("testMessage").textContent=
 "Test started. Loading questions...";
@@ -668,7 +803,7 @@ document.getElementById("testInfo").textContent=
 }
 
 }else if(result.endAt){
-lockTest();
+lockTest("TEST STOPPED BY ADMIN");
 }else{
 document.getElementById("testMessage").textContent=
 "Waiting for Admin to start the test...";
@@ -682,10 +817,14 @@ checkingStatus=false;
 }
 }
 
+/* ---------------- SHOW QUESTIONS ---------------- */
+
 function showQuestions(data){
 currentQuestions=data.questions||[];
 
 if(currentQuestions.length===0)return;
+
+setTestDeadline(data);
 
 loadProgressLocally();
 
@@ -702,23 +841,34 @@ questionSelect.value="0";
 loadSelectedQuestion();
 
 testOpened=true;
+startCountdown();
 }
 
 document.getElementById("testInfo").textContent=
 "Total Questions: "+currentQuestions.length+" | Test is running";
 }
 
-function lockTest(){
+/* ---------------- LOCK TEST ---------------- */
+
+function lockTest(reason="TEST STOPPED BY ADMIN"){
 if(testStopped)return;
 
 clearTimeout(autoSaveTimer);
+clearInterval(timerInterval);
 testStopped=true;
 
 document.getElementById("waiting").style.display="none";
 document.getElementById("activeTest").style.display="block";
 document.getElementById("lockMessage").style.display="block";
+
+document.getElementById("lockTitle").textContent=reason;
+document.getElementById("lockDescription").textContent=
+"Your coding workspace is now locked.";
+
 document.getElementById("testInfo").textContent=
-"Test has been stopped by Admin.";
+reason==="TIME COMPLETED"
+?"The test duration has ended."
+:"Test has been stopped by Admin.";
 
 questionSelect.disabled=true;
 languageSelect.disabled=true;
@@ -726,7 +876,7 @@ codeEditor.disabled=true;
 submitAnswerButton.disabled=true;
 
 editorStatus.textContent=
-"Test stopped. Your coding workspace is locked.";
+"Test ended. Your coding workspace is locked.";
 
 document.getElementById("fullscreenButton").textContent=
 "EXIT FULL SCREEN";
@@ -735,6 +885,7 @@ if(document.fullscreenElement){
 document.exitFullscreen().catch(()=>{});
 }
 }
+
 </script>
 
 </body>
