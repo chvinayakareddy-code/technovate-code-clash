@@ -42,6 +42,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:auto;color:#65f5a4;ba
 .question-info{line-height:1.8}
 .pagination-btn{padding:9px 14px;background:#17344c;color:#bcefff;border:1px solid #31516c;border-radius:6px}
 .pagination-btn.active{background:#087eae;color:white;border-color:#42dfff}
+.pagination-info{color:#9eb5ce;font-size:13px;margin-top:12px}
 @media(max-width:600px){
  main{padding:20px 12px}
  .panel{padding:15px}
@@ -106,6 +107,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:auto;color:#65f5a4;ba
 <tbody id="registrationList"></tbody>
 </table>
 </div>
+
+<div id="registrationPagination" class="controls"></div>
+<div id="registrationPageInfo" class="pagination-info"></div>
 </section>
 
 <section class="panel" id="codingTestPanel">
@@ -124,6 +128,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:auto;color:#65f5a4;ba
 <button class="primary" id="saveSettingsBtn">SAVE DURATION</button>
 <button class="primary" id="startTestBtn">START TEST</button>
 <button class="danger" id="stopTestBtn">STOP TEST</button>
+<button class="primary" id="resetTimeBtn">RESET TIME</button>
 </div>
 
 <div style="margin-top:25px;border-top:1px solid #31516c;padding-top:20px">
@@ -156,8 +161,6 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:auto;color:#65f5a4;ba
 <div id="questionList">Loading questions...</div>
 </div>
 </section>
-
-<!-- STUDENT SUBMISSIONS -->
 
 <section class="panel">
 <h2>Student Coding Submissions</h2>
@@ -240,7 +243,12 @@ const questionDescription=$("questionDescription");
 const testDuration=$("testDuration");
 const addQuestionBtn=$("addQuestionBtn");
 
-// SUBMISSION PAGINATION STATE
+// REGISTRATION PAGINATION
+
+let currentRegistrationPage=1;
+const registrationsPerPage=10;
+
+// SUBMISSION PAGINATION
 
 let currentSubmissionPage=1;
 const studentsPerPage=10;
@@ -289,7 +297,7 @@ onAuthStateChanged(auth,user=>{
   $("testStatus").textContent="Unable to load settings";
  });
 
- // STUDENT SUBMISSIONS - REAL TIME
+ // STUDENT SUBMISSIONS
 
  onSnapshot(collection(db,"codeClashSubmissions"),snapshot=>{
 
@@ -337,6 +345,12 @@ function showRegistrations(){
 
  registrationList.innerHTML="";
 
+ const pagination=$("registrationPagination");
+ const pageInfo=$("registrationPageInfo");
+
+ pagination.innerHTML="";
+ pageInfo.textContent="";
+
  const selected=eventFilter.value;
 
  const filtered=allRegistrations.filter(r=>
@@ -344,13 +358,32 @@ function showRegistrations(){
  );
 
  if(!filtered.length){
+
   message.textContent="No registrations found.";
+  currentRegistrationPage=1;
   return;
  }
 
- message.textContent="Showing "+filtered.length+" registration(s).";
+ const totalPages=Math.ceil(
+  filtered.length/registrationsPerPage
+ );
 
- filtered.forEach(record=>{
+ if(currentRegistrationPage>totalPages){
+  currentRegistrationPage=totalPages;
+ }
+
+ const start=(currentRegistrationPage-1)*registrationsPerPage;
+
+ const pageRecords=filtered.slice(
+  start,start+registrationsPerPage
+ );
+
+ message.textContent=
+  "Showing "+(start+1)+" to "+
+  Math.min(start+registrationsPerPage,filtered.length)+
+  " of "+filtered.length+" registrations.";
+
+ pageRecords.forEach(record=>{
 
   const isCode=record.event==="Code Clash";
 
@@ -413,6 +446,7 @@ function showRegistrations(){
    });
 
    detailCell.appendChild(box);
+
   });
 
   detailRow.appendChild(detailCell);
@@ -425,9 +459,63 @@ function showRegistrations(){
   });
 
  });
+
+ pageInfo.textContent=
+  "Page "+currentRegistrationPage+" of "+totalPages;
+
+ if(totalPages>1){
+
+  const previous=document.createElement("button");
+  previous.className="pagination-btn";
+  previous.textContent="PREVIOUS";
+  previous.disabled=currentRegistrationPage===1;
+
+  previous.addEventListener("click",()=>{
+   currentRegistrationPage--;
+   showRegistrations();
+  });
+
+  pagination.appendChild(previous);
+
+  for(let page=1;page<=totalPages;page++){
+
+   const button=document.createElement("button");
+
+   button.className=
+    "pagination-btn"+
+    (page===currentRegistrationPage?" active":"");
+
+   button.textContent=String(page);
+
+   button.addEventListener("click",()=>{
+    currentRegistrationPage=page;
+    showRegistrations();
+   });
+
+   pagination.appendChild(button);
+
+  }
+
+  const next=document.createElement("button");
+  next.className="pagination-btn";
+  next.textContent="NEXT";
+  next.disabled=currentRegistrationPage===totalPages;
+
+  next.addEventListener("click",()=>{
+   currentRegistrationPage++;
+   showRegistrations();
+  });
+
+  pagination.appendChild(next);
+
+ }
+
 }
 
-eventFilter.addEventListener("change",showRegistrations);
+eventFilter.addEventListener("change",()=>{
+ currentRegistrationPage=1;
+ showRegistrations();
+});
 
 // EXCEL DOWNLOAD
 
@@ -563,6 +651,9 @@ $("saveSettingsBtn").addEventListener("click",async()=>{
   return;
  }
 
+ const button=$("saveSettingsBtn");
+ button.disabled=true;
+
  try{
 
   await setDoc(doc(db,"testSettings","codeClash"),{
@@ -579,6 +670,8 @@ $("saveSettingsBtn").addEventListener("click",async()=>{
   questionMessage.textContent=
    "Could not save settings. Check Firestore Rules.";
 
+ }finally{
+  button.disabled=false;
  }
 
 });
@@ -596,7 +689,8 @@ async function setTestStatus(enabled){
  const buttons=[
   $("startTestBtn"),
   $("stopTestBtn"),
-  $("saveSettingsBtn")
+  $("saveSettingsBtn"),
+  $("resetTimeBtn")
  ];
 
  buttons.forEach(b=>b.disabled=true);
@@ -671,6 +765,68 @@ $("stopTestBtn").addEventListener("click",()=>{
  if(!confirm("Are you sure you want to stop the test?"))return;
 
  setTestStatus(false);
+});
+
+// RESET TIME
+
+$("resetTimeBtn").addEventListener("click",async()=>{
+
+ const duration=Number(testDuration.value);
+
+ if(!Number.isInteger(duration)||duration<1||duration>300){
+  questionMessage.textContent=
+   "Enter a duration between 1 and 300 minutes.";
+  return;
+ }
+
+ if(!confirm(
+  "Reset the timer to "+duration+
+  " minutes and start the test again?"
+ ))return;
+
+ const buttons=[
+  $("startTestBtn"),
+  $("stopTestBtn"),
+  $("saveSettingsBtn"),
+  $("resetTimeBtn")
+ ];
+
+ buttons.forEach(b=>b.disabled=true);
+
+ try{
+
+  const now=Date.now();
+
+  await setDoc(
+   doc(db,"testSettings","codeClash"),
+   {
+    enabled:true,
+    duration:duration,
+    startAt:Timestamp.fromDate(new Date(now)),
+    endAt:Timestamp.fromDate(
+     new Date(now+duration*60*1000)
+    ),
+    updatedAt:serverTimestamp()
+   },
+   {merge:true}
+  );
+
+  questionMessage.textContent=
+   "Timer reset successfully. Test is running again.";
+
+ }catch(error){
+
+  console.error(error);
+
+  questionMessage.textContent=
+   "Unable to reset timer. Check Firestore permissions.";
+
+ }finally{
+
+  buttons.forEach(b=>b.disabled=false);
+
+ }
+
 });
 
 // CODING QUESTIONS
@@ -850,8 +1006,6 @@ function getGroupedStudents(){
   const regNo=String(item.regNo||"").trim();
   const name=String(item.name||"Unknown Student").trim();
 
-  // Registration number is the primary student identifier.
-  // Name is used only when registration number is unavailable.
   const key=regNo
    ? "reg:"+regNo
    : "name:"+name;
@@ -1049,8 +1203,6 @@ function showSubmissions(){
 
  });
 
- // PAGINATION
-
  if(totalPages>1){
 
   const previous=document.createElement("button");
@@ -1115,9 +1267,7 @@ $("refreshSubmissionsBtn").addEventListener("click",()=>{
 });
 
 $("closeCodeBtn").addEventListener("click",()=>{
-
  $("codeViewer").style.display="none";
-
 });
 
 // LOGOUT
