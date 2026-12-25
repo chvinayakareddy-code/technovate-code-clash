@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Code Clash | TECHNOVATE 2027</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #080d19;
+  color: white;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.container {
+  width: 100%;
+  max-width: 460px;
+  background: #111c30;
+  padding: 30px;
+  border: 1px solid #263d5c;
+  border-radius: 14px;
+}
+
+h1 {
+  text-align: center;
+  color: #42d9ff;
+  margin-bottom: 10px;
+}
+
+.subtitle {
+  text-align: center;
+  color: #aabbd0;
+  margin-bottom: 28px;
+}
+
+label {
+  display: block;
+  margin: 16px 0 8px;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  border-radius: 7px;
+  border: 1px solid #405574;
+  background: #081321;
+  color: white;
+  font-size: 16px;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 22px;
+  background: #00bce8;
+  border: none;
+  border-radius: 7px;
+  font-weight: bold;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+#status {
+  margin-top: 18px;
+  text-align: center;
+  line-height: 1.6;
+}
+
+.waiting {
+  display: none;
+  text-align: center;
+  line-height: 1.8;
+}
+
+.waiting h2 {
+  color: #42d9ff;
+  margin-bottom: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div id="verification">
+    <h1>CODE CLASH</h1>
+    <p class="subtitle">TECHNOVATE 2027</p>
+
+    <form id="verifyForm">
+
+      <label>Full Name</label>
+      <input
+        type="text"
+        id="studentName"
+        placeholder="Enter your registered full name"
+        required
+        maxlength="120"
+      >
+
+      <label>Registration Number</label>
+      <input
+        type="text"
+        id="regNo"
+        placeholder="Example: Y24CIT007"
+        required
+        maxlength="30"
+      >
+
+      <button type="submit" id="verifyButton">
+        Verify Registration
+      </button>
+
+    </form>
+
+    <p id="status" role="status"></p>
+  </div>
+
+  <div class="waiting" id="waiting">
+    <h2>Registration Verified</h2>
+    <p>Your Code Clash registration is confirmed.</p>
+    <p><strong>Waiting for Admin to start the test...</strong></p>
+    <p>Please stay on this page.</p>
+  </div>
+
+</div>
+
+<script>
+const API_URL =
+"https://technovate-api.chvinayakareddy.workers.dev/verify-code-clash";
+
+const form = document.getElementById("verifyForm");
+const statusBox = document.getElementById("status");
+const verifyButton = document.getElementById("verifyButton");
+
+form.addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const name = document.getElementById("studentName").value.trim();
+  const regNo = document.getElementById("regNo").value.trim();
+
+  verifyButton.disabled = true;
+  verifyButton.textContent = "Verifying...";
+  statusBox.textContent = "";
+
+  try {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ name, regNo })
+    });
+
+    const result = await response.json();
+
+    if (result.verified === true) {
+      document.getElementById("verification").style.display = "none";
+      document.getElementById("waiting").style.display = "block";
+    } else {
+      statusBox.textContent =
+        result.message || "Registration not found.";
+    }
+
+  } catch (error) {
+    statusBox.textContent =
+      "Unable to connect. Please try again.";
+  }
+
+  verifyButton.disabled = false;
+  verifyButton.textContent = "Verify Registration";
+});
+</script>
+
+</body>
+</html>
