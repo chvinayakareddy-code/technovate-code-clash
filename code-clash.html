@@ -230,6 +230,55 @@ const verifyStatus=document.getElementById("verifyStatus");
 const verifyButton=document.getElementById("verifyButton");
 
 let student=null;
+
+let currentQuestions = [];
+let currentQuestionIndex = -1;
+const codeDrafts = {};
+
+function saveCurrentDraft() {
+  const editor = document.getElementById("codeEditor");
+  const language = document.getElementById("languageSelect");
+
+  if (currentQuestionIndex < 0 || !editor || !language) return;
+
+  const key = `${currentQuestionIndex}:${language.value}`;
+  codeDrafts[key] = editor.value;
+}
+
+function loadSelectedQuestion() {
+  const questionSelect = document.getElementById("questionSelect");
+  const editor = document.getElementById("codeEditor");
+  const status = document.getElementById("editorStatus");
+  const language = document.getElementById("languageSelect");
+
+  if (!questionSelect || !editor || !language) return;
+
+  currentQuestionIndex = Number(questionSelect.value);
+
+  if (questionSelect.value === "") {
+    currentQuestionIndex = -1;
+    editor.value = "";
+    return;
+  }
+
+  const key = `${currentQuestionIndex}:${language.value}`;
+  editor.value = codeDrafts[key] || "";
+
+  if (status) status.textContent = "You can now write your program.";
+}
+
+document.getElementById("questionSelect").addEventListener("change", () => {
+  saveCurrentDraft();
+  loadSelectedQuestion();
+});
+
+document.getElementById("languageSelect").addEventListener("change", () => {
+  saveCurrentDraft();
+  loadSelectedQuestion();
+});
+
+document.getElementById("codeEditor").addEventListener("input", saveCurrentDraft);
+  
 let polling=false;
 let testOpened=false;
 
