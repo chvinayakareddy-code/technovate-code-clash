@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin Dashboard | TECHNOVATE 2027</title>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#070d19;color:white;min-height:100vh}
@@ -33,17 +34,24 @@ td{color:#d2e1ef}
 .status,.question-card{padding:16px;margin-top:12px;background:#081321;border:1px solid #31516c;border-radius:8px}
 #message,#questionMessage{margin-top:18px;color:#9fdcff;line-height:1.6}
 footer{text-align:center;padding:25px;color:#8299b1}
-@media(max-width:600px){main{padding:20px 12px}.panel{padding:15px}}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:auto;color:#65f5a4;background:#050b14;padding:15px;border-radius:8px;margin:15px 0;font-size:13px}
+.badge{display:inline-block;padding:5px 9px;border-radius:5px;background:#17344c;color:#9fdcff}
+@media(max-width:600px){main{padding:20px 12px}.panel{padding:15px}header{padding:15px}}
 </style>
 </head>
+
 <body>
 
 <header>
-<div><h2>TECHNOVATE 2027</h2><p>ADMINISTRATION PORTAL</p></div>
+<div>
+<h2>TECHNOVATE 2027</h2>
+<p>ADMINISTRATION PORTAL</p>
+</div>
 <button class="logout" id="logoutBtn">LOGOUT</button>
 </header>
 
 <main>
+
 <section class="welcome">
 <h1>Admin Dashboard</h1>
 <p>Manage event registrations and coding tests.</p>
@@ -58,6 +66,7 @@ footer{text-align:center;padding:25px;color:#8299b1}
 
 <section class="panel">
 <h2>Event Registrations</h2>
+
 <div class="controls">
 <select id="eventFilter">
 <option value="All">All Events</option>
@@ -69,11 +78,19 @@ footer{text-align:center;padding:25px;color:#8299b1}
 </select>
 <button class="download" id="downloadBtn">DOWNLOAD EXCEL</button>
 </div>
+
 <div id="message">Loading registrations...</div>
+
 <div class="table-wrap">
 <table>
 <thead>
-<tr><th>Event</th><th>Team / Student</th><th>Game</th><th>Members</th><th>Details</th></tr>
+<tr>
+<th>Event</th>
+<th>Team / Student</th>
+<th>Game</th>
+<th>Members</th>
+<th>Details</th>
+</tr>
 </thead>
 <tbody id="registrationList"></tbody>
 </table>
@@ -119,6 +136,7 @@ footer{text-align:center;padding:25px;color:#8299b1}
 <button class="primary" id="addQuestionBtn">ADD QUESTION</button>
 <button class="secondary" id="cancelEditBtn" style="display:none">CANCEL EDIT</button>
 </div>
+
 <div id="questionMessage"></div>
 </div>
 
@@ -128,10 +146,43 @@ footer{text-align:center;padding:25px;color:#8299b1}
 </div>
 </section>
 
+<!-- STUDENT SUBMISSIONS -->
+
 <section class="panel">
 <h2>Student Coding Submissions</h2>
-<p style="color:#9eb5ce">Student submissions and automatic evaluation results will appear here after the code evaluator is connected.</p>
-<div id="submissionList" style="margin-top:15px;color:#9fdcff">Submission system not connected yet.</div>
+<p style="color:#9eb5ce;margin-top:8px">
+Live student answers from Firestore.
+</p>
+
+<div class="controls">
+<button class="download" id="refreshSubmissionsBtn">REFRESH SUBMISSIONS</button>
+</div>
+
+<div id="submissionMessage" class="status">
+Waiting for submissions...
+</div>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Student Name</th>
+<th>Registration Number</th>
+<th>Question</th>
+<th>Language</th>
+<th>Status</th>
+<th>Code</th>
+</tr>
+</thead>
+<tbody id="submissionList"></tbody>
+</table>
+</div>
+
+<div id="codeViewer" class="question-card" style="display:none">
+<h3 id="codeTitle">Student Code</h3>
+<pre id="codeContent"></pre>
+<button class="secondary" id="closeCodeBtn">CLOSE CODE</button>
+</div>
 </section>
 
 </main>
@@ -139,6 +190,7 @@ footer{text-align:center;padding:25px;color:#8299b1}
 <footer>© 2027 TECHNOVATE | Admin Portal</footer>
 
 <script type="module">
+
 import {auth,db} from "./firebase.js";
 
 import {
@@ -160,6 +212,7 @@ const events=[
 
 let allRegistrations=[];
 let allQuestions=[];
+let allSubmissions=[];
 let editingQuestionId=null;
 let testSettings={enabled:false,duration:60};
 let authReady=false;
@@ -177,6 +230,7 @@ const testDuration=$("testDuration");
 const addQuestionBtn=$("addQuestionBtn");
 
 onAuthStateChanged(auth,user=>{
+
  if(!user){
   window.location.href="admin.html";
   return;
@@ -184,6 +238,8 @@ onAuthStateChanged(auth,user=>{
 
  if(authReady)return;
  authReady=true;
+
+ // REGISTRATIONS
 
  onSnapshot(collection(db,"registrations"),snapshot=>{
   allRegistrations=snapshot.docs.map(d=>({id:d.id,...d.data()}));
@@ -193,6 +249,8 @@ onAuthStateChanged(auth,user=>{
   message.textContent="Unable to load registrations.";
  });
 
+ // CODING QUESTIONS
+
  onSnapshot(collection(db,"codingQuestions"),snapshot=>{
   allQuestions=snapshot.docs.map(d=>({id:d.id,...d.data()}));
   showQuestions();
@@ -200,6 +258,8 @@ onAuthStateChanged(auth,user=>{
   console.error(error);
   questionList.textContent="Unable to load questions.";
  });
+
+ // TEST SETTINGS
 
  onSnapshot(doc(db,"testSettings","codeClash"),snapshot=>{
   testSettings=snapshot.exists()
@@ -211,9 +271,33 @@ onAuthStateChanged(auth,user=>{
   console.error(error);
   $("testStatus").textContent="Unable to load settings";
  });
+
+ // STUDENT SUBMISSIONS - REAL TIME
+
+ onSnapshot(collection(db,"codeClashSubmissions"),snapshot=>{
+
+  allSubmissions=snapshot.docs.map(d=>({
+   id:d.id,
+   ...d.data()
+  }));
+
+  showSubmissions();
+
+ },error=>{
+
+  console.error("Submission loading error:",error);
+
+  $("submissionMessage").textContent=
+   "Unable to load submissions. Check Firestore Rules and admin permissions.";
+
+ });
+
 });
 
+// REGISTRATION DASHBOARD
+
 function updateDashboard(){
+
  $("totalCount").textContent=allRegistrations.length;
 
  $("codeCount").textContent=
@@ -221,7 +305,9 @@ function updateDashboard(){
 
  $("teamCount").textContent=
   allRegistrations.filter(r=>
-   events.includes(r.event)&&r.event!=="Code Clash"&&r.event!=="E-Sports"
+   events.includes(r.event)&&
+   r.event!=="Code Clash"&&
+   r.event!=="E-Sports"
   ).length;
 
  $("esportsCount").textContent=
@@ -231,9 +317,11 @@ function updateDashboard(){
 }
 
 function showRegistrations(){
+
  registrationList.innerHTML="";
 
  const selected=eventFilter.value;
+
  const filtered=allRegistrations.filter(r=>
   selected==="All"||r.event===selected
  );
@@ -246,7 +334,9 @@ function showRegistrations(){
  message.textContent="Showing "+filtered.length+" registration(s).";
 
  filtered.forEach(record=>{
+
   const isCode=record.event==="Code Clash";
+
   const members=isCode
    ? [record]
    : (Array.isArray(record.members)?record.members:[]);
@@ -266,8 +356,10 @@ function showRegistrations(){
 
   const actionCell=document.createElement("td");
   const view=document.createElement("button");
+
   view.className="secondary";
   view.textContent="View Details";
+
   actionCell.appendChild(view);
   row.appendChild(actionCell);
   registrationList.appendChild(row);
@@ -279,13 +371,16 @@ function showRegistrations(){
   detailCell.colSpan=5;
 
   members.forEach((member,i)=>{
+
    const box=document.createElement("div");
    box.className="question-card";
 
    const heading=document.createElement("h3");
+
    heading.textContent=isCode
     ?"Student Details"
     :"Member "+(i+1)+(i===0?" (Team Leader)":"");
+
    box.appendChild(heading);
 
    [["Full Name",member.name],
@@ -293,9 +388,11 @@ function showRegistrations(){
     ["Branch",member.branch],
     ["Email",member.email]
    ].forEach(([label,value])=>{
+
     const p=document.createElement("p");
     p.textContent=label+": "+(value||"-");
     box.appendChild(p);
+
    });
 
    detailCell.appendChild(box);
@@ -309,13 +406,18 @@ function showRegistrations(){
    detailRow.style.display=open?"none":"table-row";
    view.textContent=open?"View Details":"Hide Details";
   });
+
  });
 }
 
 eventFilter.addEventListener("change",showRegistrations);
 
+// EXCEL DOWNLOAD
+
 $("downloadBtn").addEventListener("click",()=>{
+
  const selected=eventFilter.value;
+
  const filtered=allRegistrations.filter(r=>
   selected==="All"||r.event===selected
  );
@@ -331,15 +433,18 @@ $("downloadBtn").addEventListener("click",()=>{
  }
 
  const workbook=XLSX.utils.book_new();
+
  const eventNames=selected==="All"?events:[selected];
 
  eventNames.forEach(eventName=>{
+
   const records=filtered.filter(r=>r.event===eventName);
   if(!records.length)return;
 
   let rows=[];
 
   if(eventName==="Code Clash"){
+
    rows=[
     ["CODE CLASH REGISTRATIONS"],
     ["Student No","Student Name","Registration Number","Branch","Email"]
@@ -354,8 +459,11 @@ $("downloadBtn").addEventListener("click",()=>{
      r.email||""
     ]);
    });
+
   }else{
+
    const header=["TEAM"];
+
    for(let i=1;i<=4;i++){
     header.push("MEMBER "+i,"Name","Registration Number","Branch","Email");
    }
@@ -364,11 +472,14 @@ $("downloadBtn").addEventListener("click",()=>{
    rows.push(header);
 
    records.forEach((r,i)=>{
+
     const members=Array.isArray(r.members)?r.members:[];
     const row=["TEAM "+(i+1)];
 
     for(let j=0;j<4;j++){
+
      const m=members[j]||{};
+
      row.push(
       j<members.length?"MEMBER "+(j+1):"",
       m.name||"",
@@ -376,13 +487,19 @@ $("downloadBtn").addEventListener("click",()=>{
       m.branch||"",
       m.email||""
      );
+
     }
+
     rows.push(row);
    });
   }
 
   const ws=XLSX.utils.aoa_to_sheet(rows);
-  XLSX.utils.book_append_sheet(workbook,ws,eventName.substring(0,31));
+
+  XLSX.utils.book_append_sheet(
+   workbook,ws,eventName.substring(0,31)
+  );
+
  });
 
  const filename=selected==="All"
@@ -390,39 +507,47 @@ $("downloadBtn").addEventListener("click",()=>{
   :selected.replace(/[^a-z0-9]/gi,"_")+".xlsx";
 
  XLSX.writeFile(workbook,filename);
+
  message.textContent="Excel downloaded successfully.";
 });
 
-/* TEST STATUS */
+// TEST STATUS
 
 function updateTestStatus(){
+
  const enabled=testSettings.enabled===true;
 
  $("testStatus").textContent=enabled?"RUNNING":"STOPPED";
+
  $("testStatus").style.color=enabled?"#65f5a4":"#ff9cac";
 
- $("currentDuration").textContent=(testSettings.duration||60)+" minutes";
+ $("currentDuration").textContent=
+  (testSettings.duration||60)+" minutes";
 
  testDuration.value=testSettings.duration||60;
 
  const deadline=testSettings.endAt;
 
- if(deadline && typeof deadline.toDate==="function"){
-  $("testDeadline").textContent=deadline.toDate().toLocaleString("en-IN");
+ if(deadline&&typeof deadline.toDate==="function"){
+  $("testDeadline").textContent=
+   deadline.toDate().toLocaleString("en-IN");
  }else{
   $("testDeadline").textContent="Not started";
  }
 }
 
 $("saveSettingsBtn").addEventListener("click",async()=>{
+
  const duration=Number(testDuration.value);
 
  if(!Number.isInteger(duration)||duration<1||duration>300){
-  questionMessage.textContent="Enter a duration between 1 and 300 minutes.";
+  questionMessage.textContent=
+   "Enter a duration between 1 and 300 minutes.";
   return;
  }
 
  try{
+
   await setDoc(doc(db,"testSettings","codeClash"),{
    enabled:testSettings.enabled===true,
    duration,
@@ -430,24 +555,37 @@ $("saveSettingsBtn").addEventListener("click",async()=>{
   },{merge:true});
 
   questionMessage.textContent="Test duration saved.";
+
  }catch(e){
+
   console.error(e);
-  questionMessage.textContent="Could not save settings. Check Firestore Rules.";
+  questionMessage.textContent=
+   "Could not save settings. Check Firestore Rules.";
+
  }
+
 });
 
 async function setTestStatus(enabled){
+
  const duration=Number(testDuration.value);
 
- if(enabled && (!Number.isInteger(duration)||duration<1||duration>300)){
-  questionMessage.textContent="Enter a duration between 1 and 300 minutes.";
+ if(enabled&&(!Number.isInteger(duration)||duration<1||duration>300)){
+  questionMessage.textContent=
+   "Enter a duration between 1 and 300 minutes.";
   return;
  }
 
- const buttons=[$("startTestBtn"),$("stopTestBtn"),$("saveSettingsBtn")];
+ const buttons=[
+  $("startTestBtn"),
+  $("stopTestBtn"),
+  $("saveSettingsBtn")
+ ];
+
  buttons.forEach(b=>b.disabled=true);
 
  try{
+
   const now=Date.now();
 
   const settings={
@@ -457,12 +595,17 @@ async function setTestStatus(enabled){
   };
 
   if(enabled){
+
    settings.startAt=Timestamp.fromDate(new Date(now));
+
    settings.endAt=Timestamp.fromDate(
     new Date(now+(duration*60*1000))
    );
+
   }else{
+
    settings.endAt=Timestamp.fromDate(new Date(now));
+
   }
 
   await setDoc(
@@ -476,41 +619,54 @@ async function setTestStatus(enabled){
    :"Test stopped. Students will be locked when their status refreshes.";
 
  }catch(e){
+
   console.error(e);
-  questionMessage.textContent="Unable to update test status. Check Firestore Rules.";
+  questionMessage.textContent=
+   "Unable to update test status. Check Firestore Rules.";
+
  }finally{
+
   buttons.forEach(b=>b.disabled=false);
+
  }
+
 }
 
 $("startTestBtn").addEventListener("click",()=>{
+
  if(testSettings.enabled===true){
   questionMessage.textContent="Test is already running.";
   return;
  }
 
  if(!confirm("Are you sure you want to start the test?"))return;
+
  setTestStatus(true);
 });
 
 $("stopTestBtn").addEventListener("click",()=>{
+
  if(testSettings.enabled!==true){
   questionMessage.textContent="Test is already stopped.";
   return;
  }
 
  if(!confirm("Are you sure you want to stop the test?"))return;
+
  setTestStatus(false);
 });
 
-/* CODING QUESTIONS */
+// CODING QUESTIONS
 
 function getSelectedLanguages(){
+
  return [...document.querySelectorAll(".language:checked")]
   .map(el=>el.value);
+
 }
 
 function resetQuestionForm(){
+
  questionTitle.value="";
  questionDescription.value="";
 
@@ -519,23 +675,28 @@ function resetQuestionForm(){
  });
 
  editingQuestionId=null;
+
  addQuestionBtn.textContent="ADD QUESTION";
+
  $("cancelEditBtn").style.display="none";
 }
 
 addQuestionBtn.addEventListener("click",async()=>{
+
  const title=questionTitle.value.trim();
  const description=questionDescription.value.trim();
  const languages=getSelectedLanguages();
 
  if(!title||!description||!languages.length){
-  questionMessage.textContent="Enter a title, description and select at least one language.";
+  questionMessage.textContent=
+   "Enter a title, description and select at least one language.";
   return;
  }
 
  addQuestionBtn.disabled=true;
 
  try{
+
   const data={
    title,
    description,
@@ -544,29 +705,45 @@ addQuestionBtn.addEventListener("click",async()=>{
   };
 
   if(editingQuestionId){
-   await updateDoc(doc(db,"codingQuestions",editingQuestionId),data);
+
+   await updateDoc(
+    doc(db,"codingQuestions",editingQuestionId),
+    data
+   );
+
    questionMessage.textContent="Question updated.";
+
   }else{
+
    await addDoc(collection(db,"codingQuestions"),{
     ...data,
     createdAt:serverTimestamp()
    });
+
    questionMessage.textContent="Question added successfully.";
+
   }
 
   resetQuestionForm();
 
  }catch(e){
+
   console.error(e);
-  questionMessage.textContent="Unable to save question. Check Firestore Rules.";
+  questionMessage.textContent=
+   "Unable to save question. Check Firestore Rules.";
+
  }finally{
+
   addQuestionBtn.disabled=false;
+
  }
+
 });
 
 $("cancelEditBtn").addEventListener("click",resetQuestionForm);
 
 function showQuestions(){
+
  questionList.innerHTML="";
 
  if(!allQuestions.length){
@@ -575,6 +752,7 @@ function showQuestions(){
  }
 
  allQuestions.forEach((q,index)=>{
+
   const card=document.createElement("div");
   card.className="question-card";
 
@@ -598,6 +776,7 @@ function showQuestions(){
   edit.textContent="EDIT";
 
   edit.addEventListener("click",()=>{
+
    editingQuestionId=q.id;
    questionTitle.value=q.title||"";
    questionDescription.value=q.description||"";
@@ -610,6 +789,7 @@ function showQuestions(){
    $("cancelEditBtn").style.display="inline-block";
 
    $("codingTestPanel").scrollIntoView({behavior:"smooth"});
+
   });
 
   const remove=document.createElement("button");
@@ -617,39 +797,174 @@ function showQuestions(){
   remove.textContent="DELETE";
 
   remove.addEventListener("click",async()=>{
+
    if(!confirm("Delete this question?"))return;
 
    try{
+
     await deleteDoc(doc(db,"codingQuestions",q.id));
     questionMessage.textContent="Question deleted.";
+
    }catch(e){
+
     console.error(e);
     questionMessage.textContent="Unable to delete question.";
+
    }
+
   });
 
   actions.append(edit,remove);
   card.appendChild(actions);
   questionList.appendChild(card);
+
  });
+
 }
 
-/* LOGOUT */
+// STUDENT SUBMISSIONS
+
+function showSubmissions(){
+
+ const list=$("submissionList");
+
+ list.innerHTML="";
+
+ const sorted=[...allSubmissions].sort((a,b)=>{
+
+  const regA=String(a.regNo||"");
+  const regB=String(b.regNo||"");
+
+  if(regA!==regB)return regA.localeCompare(regB);
+
+  return Number(a.questionIndex||0)-Number(b.questionIndex||0);
+
+ });
+
+ $("submissionMessage").textContent=
+  "Total saved submissions: "+sorted.length;
+
+ if(!sorted.length){
+
+  const row=document.createElement("tr");
+  const cell=document.createElement("td");
+
+  cell.colSpan=6;
+  cell.textContent="No student submissions available yet.";
+
+  row.appendChild(cell);
+  list.appendChild(row);
+
+  return;
+ }
+
+ sorted.forEach(item=>{
+
+  const row=document.createElement("tr");
+
+  const values=[
+   item.name||"-",
+   item.regNo||"-",
+   item.questionTitle||("Question "+(Number(item.questionIndex||0)+1)),
+   item.language||"-"
+  ];
+
+  values.forEach(value=>{
+
+   const td=document.createElement("td");
+   td.textContent=String(value);
+   row.appendChild(td);
+
+  });
+
+  const statusCell=document.createElement("td");
+  const status=document.createElement("span");
+
+  status.className="badge";
+
+  status.textContent=item.finalised===true
+   ?"Finalised"
+   :"Saved";
+
+  statusCell.appendChild(status);
+  row.appendChild(statusCell);
+
+  const actionCell=document.createElement("td");
+  const viewButton=document.createElement("button");
+
+  viewButton.className="secondary";
+  viewButton.textContent="VIEW CODE";
+
+  viewButton.addEventListener("click",()=>{
+
+   $("codeTitle").textContent=
+    (item.name||"Student")+
+    " | "+
+    (item.questionTitle||"Question")+
+    " | "+
+    (item.language||"");
+
+   $("codeContent").textContent=
+    item.code||"No code found.";
+
+   $("codeViewer").style.display="block";
+
+   $("codeViewer").scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+   });
+
+  });
+
+  actionCell.appendChild(viewButton);
+  row.appendChild(actionCell);
+
+  list.appendChild(row);
+
+ });
+
+}
+
+$("refreshSubmissionsBtn").addEventListener("click",()=>{
+
+ showSubmissions();
+
+ $("submissionMessage").textContent=
+  "Showing latest submissions: "+allSubmissions.length;
+
+});
+
+$("closeCodeBtn").addEventListener("click",()=>{
+
+ $("codeViewer").style.display="none";
+
+});
+
+// LOGOUT
 
 $("logoutBtn").addEventListener("click",async()=>{
+
  $("logoutBtn").disabled=true;
  $("logoutBtn").textContent="LOGGING OUT...";
 
  try{
+
   await signOut(auth);
   window.location.href="admin.html";
+
  }catch(e){
+
   console.error(e);
+
   message.textContent="Logout failed. Please try again.";
+
   $("logoutBtn").disabled=false;
   $("logoutBtn").textContent="LOGOUT";
+
  }
+
 });
+
 </script>
 </body>
 </html>
