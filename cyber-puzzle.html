@@ -1,5 +1,4 @@
 
-  
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,171 +7,501 @@
 <title>Cyber Security Puzzle | TECHNOVATE 2027</title>
 
 <style>
-*{box-sizing:border-box}
+*{
+ box-sizing:border-box;
+ margin:0;
+ padding:0;
+}
+
+:root{
+ --green:#00e65c;
+ --light:#a5ffbd;
+ --dark:#020805;
+ --panel:#07140c;
+ --border:#155b32;
+}
 
 body{
- margin:0;
  font-family:Arial,sans-serif;
- background:linear-gradient(135deg,#080f20,#172033,#26364d);
- color:#e8edf5;
+ background:var(--dark);
+ color:#e2ffe9;
+ min-height:100vh;
+ overflow-x:hidden;
 }
+
+#matrix{
+ position:fixed;
+ inset:0;
+ width:100%;
+ height:100%;
+ z-index:-2;
+ opacity:.18;
+ pointer-events:none;
+}
+
+body:after{
+ content:"";
+ position:fixed;
+ inset:0;
+ background:radial-gradient(
+  ellipse at center,
+  transparent 10%,
+  #020805 100%
+ );
+ z-index:-1;
+ pointer-events:none;
+}
+
+/* HEADER */
 
 header{
  text-align:center;
- padding:38px 15px;
- background:#101a2d;
- border-bottom:2px solid #a9c7ff;
+ padding:50px 15px 45px;
+ background:linear-gradient(180deg,#061b0d,#020805);
+ border-bottom:1px solid #155b32;
+ position:relative;
+ overflow:hidden;
+}
+
+.top-label{
+ display:inline-block;
+ border:1px solid var(--green);
+ padding:8px 18px;
+ color:var(--green);
+ font-size:12px;
+ letter-spacing:3px;
+ margin-bottom:24px;
+ animation:pulse 3s infinite;
+}
+
+@keyframes pulse{
+ 50%{border-color:#55ff91}
 }
 
 header h1{
- color:#a9c7ff;
- font-size:32px;
+ color:var(--green);
+ font-size:38px;
+ letter-spacing:5px;
+ margin-bottom:15px;
+ text-shadow:0 0 3px #00ff6644;
+ animation:titleAppear 1s ease;
+}
+
+header h2{
+ color:#eaffef;
+ font-size:27px;
+ letter-spacing:3px;
+ margin-bottom:15px;
+}
+
+header p{
+ color:#91cba5;
+ font-size:14px;
+ line-height:1.8;
+ letter-spacing:1px;
+}
+
+@keyframes titleAppear{
+ from{
+  opacity:0;
+  transform:translateY(-15px);
+ }
+ to{
+  opacity:1;
+  transform:translateY(0);
+ }
+}
+
+.terminal-status{
+ display:inline-flex;
+ align-items:center;
+ gap:9px;
+ margin-top:22px;
+ color:var(--green);
+ font-size:12px;
  letter-spacing:2px;
 }
 
-header h2{font-size:25px;color:#fff}
-header p{font-size:17px;color:#b8c6dd}
+.live-dot{
+ width:8px;
+ height:8px;
+ border-radius:50%;
+ background:var(--green);
+ animation:blink 1.5s infinite;
+}
+
+@keyframes blink{
+ 50%{opacity:.25}
+}
+
+/* MAIN */
 
 .container{
- max-width:760px;
  width:92%;
- margin:30px auto;
+ max-width:850px;
+ margin:38px auto;
 }
 
 .card{
- background:#17243a;
- border:1px solid #8297b5;
- border-radius:14px;
+ background:linear-gradient(145deg,#0b1b10,#061009);
+ border:1px solid var(--border);
+ border-radius:12px;
  padding:28px;
- margin-bottom:24px;
- box-shadow:0 5px 20px #0005;
+ margin-bottom:26px;
+ position:relative;
+ overflow:hidden;
+ box-shadow:0 5px 25px #0008;
+ animation:appear .8s ease both;
 }
 
-h3{
- color:#a9c7ff;
- font-size:23px;
+.card:nth-child(2){
+ animation-delay:.2s;
+}
+
+@keyframes appear{
+ from{
+  opacity:0;
+  transform:translateY(25px);
+ }
+ to{
+  opacity:1;
+  transform:translateY(0);
+ }
+}
+
+.card:before{
+ content:"";
+ position:absolute;
+ top:0;
+ left:-100%;
+ width:100%;
+ height:2px;
+ background:linear-gradient(
+  90deg,
+  transparent,
+  var(--green),
+  transparent
+ );
+ animation:scan 6s linear infinite;
+}
+
+@keyframes scan{
+ to{left:100%}
+}
+
+.card h3{
+ color:var(--green);
+ font-size:21px;
+ letter-spacing:1px;
+ margin-bottom:20px;
+}
+
+.section-code{
+ color:#65aa7c;
+ font-size:12px;
+ letter-spacing:2px;
+ margin-bottom:10px;
 }
 
 .description{
- font-size:18px;
- line-height:1.8;
- color:#e0e8f4;
+ color:#c4dcca;
+ font-size:15px;
+ line-height:1.9;
 }
 
+/* EVENT INFO */
+
 .event-info{
- font-size:17px;
- line-height:1.9;
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:13px;
+ margin-top:25px;
+}
+
+.info-box{
+ background:#020b05;
+ border:1px solid #176236;
+ padding:20px 10px;
+ border-radius:8px;
+ text-align:center;
+ transition:.3s;
+}
+
+.info-box:hover{
+ border-color:var(--green);
+ transform:translateY(-5px);
+}
+
+.info-box strong{
+ display:block;
+ color:var(--green);
+ font-size:12px;
+ letter-spacing:1px;
+ margin-bottom:10px;
+}
+
+.info-box span{
+ color:#d3f5dc;
+ font-size:14px;
+}
+
+/* REGISTRATION */
+
+.registration-note{
+ color:#9fbea9;
+ font-size:14px;
+ line-height:1.8;
+ margin-bottom:22px;
 }
 
 label{
  display:block;
- margin-top:17px;
- font-size:16px;
+ color:#c6f6d3;
  font-weight:bold;
- color:#dbe5f3;
+ font-size:14px;
+ margin-top:20px;
+ margin-bottom:9px;
 }
 
 input,select{
  width:100%;
  padding:14px;
- margin-top:8px;
- border:1px solid #7186a5;
+ background:#020a05;
+ color:#e5ffec;
+ border:1px solid #216b3d;
  border-radius:7px;
- background:#0d192c;
- color:white;
- font-size:16px;
+ font-size:15px;
+ transition:.3s;
+}
+
+input::placeholder{
+ color:#64866e;
 }
 
 input:focus,select:focus{
  outline:none;
- border-color:#a9c7ff;
+ border-color:var(--green);
+ box-shadow:0 0 8px #00ff6622;
 }
 
-.member{
- border-top:1px solid #7186a5;
- margin-top:24px;
- padding-top:12px;
+select option{
+ background:#07140c;
+ color:white;
 }
+
+/* MEMBER DETAILS */
+
+.member{
+ margin-top:22px;
+ padding:22px;
+ background:#030c06;
+ border:1px solid #176236;
+ border-radius:9px;
+ animation:memberAppear .5s ease both;
+}
+
+@keyframes memberAppear{
+ from{
+  opacity:0;
+  transform:translateX(-15px);
+ }
+ to{
+  opacity:1;
+  transform:translateX(0);
+ }
+}
+
+.member h3{
+ color:var(--light);
+ font-size:17px;
+ margin-bottom:12px;
+}
+
+/* BUTTON */
 
 button{
  width:100%;
- padding:15px;
- margin-top:25px;
- border:0;
+ padding:16px;
+ margin-top:28px;
+ border:1px solid var(--green);
  border-radius:7px;
- background:linear-gradient(90deg,#7186a5,#b8c6dd);
- color:#101a2d;
+ background:var(--green);
+ color:#001b09;
+ font-size:15px;
  font-weight:bold;
- font-size:17px;
+ letter-spacing:2px;
+ cursor:pointer;
+ transition:.3s;
 }
+
+button:hover{
+ background:#a0ffbd;
+ transform:translateY(-3px);
+ box-shadow:0 5px 15px #00ff6633;
+}
+
+button:disabled{
+ opacity:.6;
+ cursor:not-allowed;
+ transform:none;
+}
+
+/* STATUS */
 
 .status{
  display:none;
- margin-top:18px;
+ margin-top:20px;
  padding:16px;
- border:1px solid #a9c7ff;
+ border:1px solid var(--green);
  border-radius:8px;
- color:#dbeafe;
- line-height:1.6;
-}
-
-.locked{
+ color:var(--light);
+ background:#061b0d;
  text-align:center;
- background:#101a2d;
- border:1px solid #a9c7ff;
+ line-height:1.7;
 }
 
-.locked h2{color:#a9c7ff;font-size:25px}
-.locked p{font-size:17px;line-height:1.7}
-
-.locked button{
- background:#526078;
- color:white;
- cursor:not-allowed;
-}
+/* FOOTER */
 
 footer{
  text-align:center;
- padding:22px;
- color:#b8c6dd;
+ padding:28px 15px;
+ border-top:1px solid #155b32;
+ color:#72977e;
+ font-size:13px;
+ margin-top:45px;
+ letter-spacing:1px;
+}
+
+footer span{
+ color:var(--green);
+}
+
+@media(max-width:600px){
+
+ header{
+  padding:40px 12px;
+ }
+
+ header h1{
+  font-size:27px;
+  letter-spacing:3px;
+ }
+
+ header h2{
+  font-size:21px;
+  letter-spacing:2px;
+ }
+
+ .container{
+  width:93%;
+ }
+
+ .card{
+  padding:21px;
+ }
+
+ .event-info{
+  grid-template-columns:1fr;
+ }
+
 }
 </style>
 </head>
 
 <body>
 
+<canvas id="matrix"></canvas>
+
 <header>
+
+ <div class="top-label">
+  [ TECHNICAL EVENT • 2027 ]
+ </div>
+
  <h1>TECHNOVATE 2027</h1>
+
  <h2>CYBER SECURITY PUZZLE</h2>
- <p>Think Smart • Find the Clue • Solve the Mystery</p>
+
+ <p>
+  DECODE THE CLUES | FIND THE HIDDEN PATTERNS
+  <br>
+  THINK SMART • SOLVE THE MYSTERY
+ </p>
+
+ <div class="terminal-status">
+  <span class="live-dot"></span>
+  SYSTEM READY
+ </div>
+
 </header>
 
 <div class="container">
 
  <div class="card">
-  <h3>About the Event</h3>
-  <p class="description">
-   Enter the world of cybersecurity challenges!
-   Test your logical thinking, security awareness
-   and problem-solving skills through interesting
-   puzzles and safe cybersecurity scenarios.
-  </p>
-  <div class="event-info">
-   <b>Team Size:</b> 3–4 Members<br>
-   <b>Participation:</b> Team Based<br>
-   <b>Registration:</b> Online
+
+  <div class="section-code">
+   // CHALLENGE INFORMATION
   </div>
+
+  <h3>01 / ABOUT THE EVENT</h3>
+
+  <p class="description">
+   Welcome to the Cyber Security Puzzle Challenge!
+   Enter an exciting world of digital mysteries,
+   logical puzzles and cybersecurity awareness.
+   Test your analytical thinking, identify hidden clues
+   and solve interesting security-based challenges
+   through safe and educational scenarios.
+  </p>
+
+  <div class="event-info">
+
+   <div class="info-box">
+    <strong>TEAM SIZE</strong>
+    <span>3–4 Members</span>
+   </div>
+
+   <div class="info-box">
+    <strong>PARTICIPATION</strong>
+    <span>Team Based</span>
+   </div>
+
+   <div class="info-box">
+    <strong>REGISTRATION</strong>
+    <span>Online</span>
+   </div>
+
+  </div>
+
  </div>
 
  <div class="card">
-  <h3>Team Registration</h3>
+
+  <div class="section-code">
+   // NEW TEAM ENTRY
+  </div>
+
+  <h3>02 / TEAM REGISTRATION</h3>
+
+  <p class="registration-note">
+   Enter your team details to register for the
+   Cyber Security Puzzle Challenge.
+   Member 1 will be considered the Team Leader.
+  </p>
 
   <form id="teamForm">
 
    <label>Team Name</label>
-   <input type="text" name="teamName" required>
+
+   <input
+    type="text"
+    name="teamName"
+    placeholder="Enter your team name"
+    required
+   >
 
    <label>Number of Members</label>
+
    <select id="memberCount" required>
     <option value="">Select Members</option>
     <option value="3">3 Members</option>
@@ -181,123 +510,257 @@ footer{
 
    <div id="members"></div>
 
-   <button type="submit">SUBMIT REGISTRATION</button>
+   <button type="submit">
+    SUBMIT REGISTRATION
+   </button>
 
   </form>
-   <div class="status" id="status" style="display:none;"></div>
- </div>
 
- <div class="card locked">
-  <h2>🔒 TEST IS LOCKED</h2>
-  <p>
-   Complete your team registration first.
-   The test will become available only after
-   the Admin officially starts it.
-  </p>
-  <button type="button" disabled>TEST NOT STARTED</button>
+  <div class="status" id="status"></div>
+
  </div>
 
 </div>
 
 <footer>
- TECHNOVATE 2027 | All Rights Reserved
+ <span>TECHNOVATE 2027</span>
+ <br><br>
+ CYBER SECURITY PUZZLE | ALL RIGHTS RESERVED
 </footer>
 
 <script type="module">
+
 import { db } from "./firebase.js";
 
 import {
-  collection,
-  addDoc,
-  serverTimestamp
+ collection,
+ addDoc,
+ serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
+
+// MATRIX ANIMATION
+
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+
+let width,height,columns,drops;
+
+const fontSize = 15;
+const characters =
+"01ABCDEFGHIJKLMNOPQRSTUVWXYZ#$%&<>";
+
+function resizeCanvas(){
+
+ width = canvas.width = window.innerWidth;
+ height = canvas.height = window.innerHeight;
+
+ columns = Math.ceil(width/fontSize);
+
+ drops = Array(columns).fill(1);
+
+}
+
+resizeCanvas();
+
+window.addEventListener("resize",resizeCanvas);
+
+function drawMatrix(){
+
+ ctx.fillStyle = "rgba(2,8,5,0.09)";
+ ctx.fillRect(0,0,width,height);
+
+ ctx.font = fontSize + "px monospace";
+
+ for(let i=0;i<drops.length;i++){
+
+  const char = characters[
+   Math.floor(Math.random()*characters.length)
+  ];
+
+  ctx.fillStyle = Math.random() > .96
+   ? "#ffffff"
+   : "#00e65c";
+
+  ctx.fillText(
+   char,
+   i*fontSize,
+   drops[i]*fontSize
+  );
+
+  if(
+   drops[i]*fontSize > height &&
+   Math.random() > .975
+  ){
+   drops[i] = 0;
+  }
+
+  drops[i]++;
+
+ }
+
+}
+
+function animateMatrix(){
+
+ drawMatrix();
+
+ requestAnimationFrame(animateMatrix);
+
+}
+
+animateMatrix();
+
+// REGISTRATION
 
 const count = document.getElementById("memberCount");
 const members = document.getElementById("members");
 const form = document.getElementById("teamForm");
 const status = document.getElementById("status");
 
-count.addEventListener("change", function () {
+count.addEventListener("change",function(){
+
+ members.innerHTML = "";
+
+ const total = Number(count.value);
+
+ if(total !== 3 && total !== 4) return;
+
+ for(let i=1;i<=total;i++){
+
+  members.innerHTML += `
+   <div class="member">
+
+    <h3>
+     MEMBER ${i} ${i===1 ? "(TEAM LEADER)" : ""}
+    </h3>
+
+    <label>Full Name</label>
+
+    <input
+     type="text"
+     name="name${i}"
+     placeholder="Enter full name"
+     required
+    >
+
+    <label>Registration Number</label>
+
+    <input
+     type="text"
+     name="reg${i}"
+     placeholder="Enter registration number"
+     required
+    >
+
+    <label>Branch</label>
+
+    <input
+     type="text"
+     name="branch${i}"
+     placeholder="Enter branch"
+     required
+    >
+
+    <label>Email ID</label>
+
+    <input
+     type="email"
+     name="email${i}"
+     placeholder="Enter email address"
+     required
+    >
+
+   </div>
+  `;
+
+ }
+
+});
+
+form.addEventListener("submit",async function(e){
+
+ e.preventDefault();
+
+ if(!form.reportValidity()) return;
+
+ const total = Number(count.value);
+
+ if(total!==3 && total!==4){
+
+  alert("Select 3 or 4 members.");
+
+  return;
+
+ }
+
+ const button =
+ form.querySelector('button[type="submit"]');
+
+ button.disabled = true;
+
+ button.textContent = "SUBMITTING...";
+
+ const teamMembers = [];
+
+ for(let i=1;i<=total;i++){
+
+  teamMembers.push({
+
+   name:form.elements["name"+i].value.trim(),
+
+   regNo:form.elements["reg"+i].value.trim(),
+
+   branch:form.elements["branch"+i].value.trim(),
+
+   email:form.elements["email"+i].value.trim()
+
+  });
+
+ }
+
+ try{
+
+  await addDoc(collection(db,"registrations"),{
+
+   teamName:form.elements["teamName"].value.trim(),
+
+   members:teamMembers,
+
+   event:"Cyber Security Puzzle",
+
+   createdAt:serverTimestamp()
+
+  });
+
+  status.textContent =
+  "Team Registration Successful!";
+
+  status.style.display = "block";
+
+  form.reset();
+
   members.innerHTML = "";
 
-  const total = Number(count.value);
+ }catch(error){
 
-  if (total !== 3 && total !== 4) return;
+  console.error(error);
 
-  for (let i = 1; i <= total; i++) {
-    members.innerHTML += `
-      <div class="member">
-        <h3>Member ${i} ${i === 1 ? "(Team Leader)" : ""}</h3>
+  status.textContent =
+  "Registration failed. Please try again.";
 
-        <label>Full Name</label>
-        <input type="text" name="name${i}" required>
+  status.style.display = "block";
 
-        <label>Registration Number</label>
-        <input type="text" name="reg${i}" required>
+ }finally{
 
-        <label>Branch</label>
-        <input type="text" name="branch${i}" required>
+  button.disabled = false;
 
-        <label>Email ID</label>
-        <input type="email" name="email${i}" required>
-      </div>
-    `;
-  }
+  button.textContent = "SUBMIT REGISTRATION";
+
+ }
+
 });
 
-form.addEventListener("submit", async function (e) {
-  e.preventDefault();
-
-  if (!form.reportValidity()) return;
-
-  const total = Number(count.value);
-
-  if (total !== 3 && total !== 4) {
-    alert("Select 3 or 4 members.");
-    return;
-  }
-
-  const button = form.querySelector('button[type="submit"]');
-
-  button.disabled = true;
-  button.textContent = "SUBMITTING...";
-
-  const teamMembers = [];
-
-  for (let i = 1; i <= total; i++) {
-    teamMembers.push({
-      name: form.elements["name" + i].value.trim(),
-      regNo: form.elements["reg" + i].value.trim(),
-      branch: form.elements["branch" + i].value.trim(),
-      email: form.elements["email" + i].value.trim()
-    });
-  }
-
-  try {
-    await addDoc(collection(db, "registrations"), {
-      teamName: form.elements["teamName"].value.trim(),
-      members: teamMembers,
-      event: "Cyber Security Puzzle",
-      createdAt: serverTimestamp()
-    });
-
-    status.textContent = "Team Registration Successful!";
-    status.style.display = "block";
-
-    form.reset();
-    members.innerHTML = "";
-
-  } catch (error) {
-    console.error(error);
-    status.textContent = "Registration failed. Please try again.";
-    status.style.display = "block";
-
-  } finally {
-    button.disabled = false;
-    button.textContent = "SUBMIT REGISTRATION";
-  }
-});
 </script>
-  
+
 </body>
 </html>
