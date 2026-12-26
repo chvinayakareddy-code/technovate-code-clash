@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,208 +7,399 @@
 <title>E-Sports Tournament | TECHNOVATE 2027</title>
 
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
+*{
+ box-sizing:border-box;
+ margin:0;
+ padding:0;
+}
+
+:root{
+ --red:#ff244f;
+ --blue:#00d9ff;
+ --dark:#050914;
+ --panel:#0b1425;
+ --text:#e9f8ff;
+}
 
 body{
  font-family:Arial,sans-serif;
- background:#080810;
- color:white;
+ background:var(--dark);
+ color:var(--text);
+ overflow-x:hidden;
+}
+
+body:before{
+ content:"";
+ position:fixed;
+ inset:0;
+ z-index:-2;
+ background:
+ radial-gradient(circle at 15% 20%,#092c55 0%,transparent 35%),
+ radial-gradient(circle at 85% 70%,#4b0923 0%,transparent 35%),
+ #050914;
+}
+
+body:after{
+ content:"";
+ position:fixed;
+ inset:0;
+ z-index:-1;
+ pointer-events:none;
+ background-image:
+ linear-gradient(#00d9ff08 1px,transparent 1px),
+ linear-gradient(90deg,#00d9ff08 1px,transparent 1px);
+ background-size:40px 40px;
 }
 
 header{
  padding:20px 7%;
- background:#11111d;
- border-bottom:1px solid #6935a0;
+ background:#050914eF;
+ border-bottom:1px solid #00d9ff55;
+ box-shadow:0 3px 20px #00d9ff12;
 }
 
 header a{
- color:#c5a2ff;
+ color:var(--blue);
  text-decoration:none;
  font-weight:bold;
+ letter-spacing:1px;
+}
+
+header a:hover{
+ color:var(--red);
 }
 
 .hero{
  text-align:center;
- padding:90px 20px;
- background:radial-gradient(ellipse at 50% 45%,#67234d 0%,#29143d 40%,#080810 85%);
+ padding:100px 20px;
  position:relative;
  overflow:hidden;
+ background:
+ linear-gradient(120deg,#061b35dd,#16091ddd);
+ border-bottom:1px solid #00d9ff55;
 }
 
-.hero:before,.hero:after{
+.hero:before,
+.hero:after{
  content:"";
  position:absolute;
- width:180px;
- height:180px;
- border:2px solid #e45cff55;
- border-radius:50%;
- box-shadow:0 0 45px #db32ff55;
- animation:glow 4s infinite alternate;
+ width:230px;
+ height:230px;
+ border:2px solid #00d9ff55;
+ transform:rotate(45deg);
+ animation:float 6s infinite alternate ease-in-out;
 }
 
-.hero:before{left:-100px;top:20px}
-.hero:after{right:-100px;bottom:-80px}
+.hero:before{
+ left:-120px;
+ top:20px;
+ box-shadow:0 0 35px #00d9ff33;
+}
 
-@keyframes glow{
- to{transform:scale(1.5);opacity:.3}
+.hero:after{
+ right:-120px;
+ bottom:-100px;
+ border-color:#ff244f77;
+ box-shadow:0 0 35px #ff244f33;
+ animation-delay:1s;
+}
+
+@keyframes float{
+ from{transform:rotate(45deg) scale(.8)}
+ to{transform:rotate(135deg) scale(1.2)}
 }
 
 .tag{
- color:#ff83db;
- letter-spacing:4px;
+ color:var(--red);
+ letter-spacing:5px;
  font-size:12px;
+ font-weight:bold;
 }
 
 h1{
- font-size:clamp(40px,8vw,72px);
+ font-size:clamp(42px,9vw,82px);
  margin:25px 0;
+ letter-spacing:5px;
+ text-shadow:0 0 15px #00d9ff44;
 }
 
 h1 span{
- background:linear-gradient(90deg,#ff62a8,#b98aff);
- -webkit-background-clip:text;
- color:transparent;
+ color:var(--blue);
+ text-shadow:0 0 15px #00d9ff66;
 }
 
 .hero p{
- color:#e2cce9;
- line-height:1.8;
+ color:#c6e7f2;
+ line-height:1.9;
+ font-size:15px;
+}
+
+.hero .line{
+ width:110px;
+ height:3px;
+ margin:25px auto;
+ background:linear-gradient(90deg,var(--red),var(--blue));
+ box-shadow:0 0 12px #00d9ff66;
 }
 
 main{
- max-width:900px;
+ max-width:950px;
  margin:auto;
- padding:30px 20px;
+ padding:35px 20px;
 }
 
 .card{
- background:linear-gradient(145deg,#21152d,#11111e);
- border:1px solid #633c79;
- border-radius:16px;
- padding:25px;
- margin:22px 0;
- box-shadow:0 0 25px #d13aff12;
+ background:linear-gradient(145deg,#0d1b30,#080f1d);
+ border:1px solid #00d9ff40;
+ border-radius:14px;
+ padding:27px;
+ margin:25px 0;
+ box-shadow:0 0 20px #001e3b55;
+ transition:.3s;
+}
+
+.card:hover{
+ border-color:#00d9ff88;
 }
 
 h2{
- color:#e2a2ff;
+ color:var(--blue);
  margin-bottom:18px;
  font-size:23px;
+ letter-spacing:1px;
+}
+
+h2:before{
+ content:"// ";
+ color:var(--red);
+}
+
+.note{
+ color:#a9c1d4;
+ font-size:14px;
+ line-height:1.8;
+ margin-top:12px;
 }
 
 .games{
  display:grid;
  grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
- gap:17px;
+ gap:18px;
+ margin-top:22px;
 }
 
 .game{
- border:1px solid #644179;
- background:#171324;
- border-radius:13px;
- padding:24px 15px;
+ position:relative;
+ overflow:hidden;
+ border:1px solid #214e70;
+ background:linear-gradient(145deg,#10243b,#091323);
+ border-radius:12px;
+ padding:28px 15px;
  text-align:center;
  cursor:pointer;
- transition:.25s;
+ transition:.3s;
+}
+
+.game:before{
+ content:"";
+ position:absolute;
+ top:0;
+ left:-100%;
+ width:100%;
+ height:2px;
+ background:linear-gradient(90deg,transparent,var(--blue),transparent);
+ transition:.5s;
+}
+
+.game:hover:before{
+ left:100%;
 }
 
 .game:hover{
- transform:translateY(-5px);
- border-color:#ff70c7;
- box-shadow:0 0 25px #e347b744;
+ transform:translateY(-7px);
+ border-color:var(--blue);
+ box-shadow:0 0 22px #00d9ff30;
 }
 
 .game.active{
- border:2px solid #ff70c7;
- background:#34203f;
+ border:2px solid var(--red);
+ background:linear-gradient(145deg,#27172b,#10243b);
+ box-shadow:0 0 20px #ff244f40;
 }
 
-.game .emoji{font-size:42px}
+.game .emoji{
+ font-size:45px;
+ filter:drop-shadow(0 0 8px #00d9ff55);
+}
 
 .game h3{
- margin:15px 0 8px;
- color:#f3c0ff;
+ margin:17px 0 8px;
+ color:#fff;
+ letter-spacing:2px;
 }
 
 .game p{
+ color:#9ab5ca;
  font-size:13px;
- color:#b9a8c8;
+}
+
+.game.active h3{
+ color:#ff6682;
+}
+
+#selectedGame{
+ color:var(--blue);
+ font-weight:bold;
+}
+
+.rules{
+ padding-left:22px;
+ color:#c3d5e5;
+ line-height:2.1;
+ font-size:14px;
+}
+
+.rules li::marker{
+ color:var(--red);
+}
+
+#registrationSection{
+ display:none;
+ border-color:#ff244f66;
 }
 
 label{
  display:block;
  margin:17px 0 8px;
- color:#eadcf5;
+ color:#c9e9f5;
+ font-size:14px;
+ font-weight:bold;
 }
 
 input,select{
  width:100%;
  padding:14px;
- border-radius:8px;
- border:1px solid #654b78;
- background:#100e1a;
+ border-radius:7px;
+ border:1px solid #28516c;
+ background:#07101e;
  color:white;
  font-size:15px;
+ outline:none;
+ transition:.25s;
+}
+
+input:focus,select:focus{
+ border-color:var(--blue);
+ box-shadow:0 0 12px #00d9ff25;
+}
+
+input::placeholder{
+ color:#71869b;
+}
+
+select option{
+ background:#07101e;
 }
 
 .member{
- margin-top:22px;
- padding:20px;
- border:1px solid #654b78;
- border-radius:12px;
- background:#151120;
+ margin-top:23px;
+ padding:22px;
+ border:1px solid #214e70;
+ border-left:3px solid var(--red);
+ border-radius:10px;
+ background:#0b1728;
 }
 
 .member h3{
- color:#e8aaff;
+ color:var(--blue);
  margin-bottom:12px;
+ letter-spacing:1px;
 }
 
 button{
  width:100%;
- padding:15px;
- border:0;
- border-radius:9px;
- background:linear-gradient(90deg,#e83c9a,#8849ed);
+ padding:16px;
+ border:1px solid var(--blue);
+ border-radius:7px;
+ background:linear-gradient(90deg,#e51e4d,#087eae);
  color:white;
  font-size:16px;
  font-weight:bold;
- margin-top:22px;
+ letter-spacing:2px;
+ margin-top:25px;
  cursor:pointer;
+ transition:.3s;
+ box-shadow:0 0 15px #00d9ff22;
+}
+
+button:hover{
+ transform:translateY(-3px);
+ box-shadow:0 0 22px #00d9ff55;
 }
 
 button:disabled{
- background:#51475a;
+ background:#414c5c;
+ border-color:#414c5c;
+ cursor:not-allowed;
+ transform:none;
+ box-shadow:none;
 }
-
-.note{
- color:#b5a5c3;
- font-size:13px;
- line-height:1.7;
- margin-top:14px;
-}
-
-#registrationSection{display:none}
 
 .status{
  display:none;
- margin-top:18px;
- padding:15px;
+ margin-top:20px;
+ padding:16px;
  text-align:center;
- border:1px solid #36d9a5;
- border-radius:10px;
- background:#0d302b;
- color:#65f5c1;
+ border:1px solid #00e6a0;
+ border-radius:8px;
+ background:#062b25;
+ color:#62ffc5;
  font-weight:bold;
- font-size:20px;
- box-shadow:0 0 18px #36d9a533;
+ font-size:18px;
 }
 
 footer{
  text-align:center;
- color:#a18bab;
- padding:25px;
- border-top:1px solid #493252;
+ color:#819caf;
+ padding:28px 15px;
+ border-top:1px solid #214e70;
+ font-size:13px;
+ background:#050914;
+}
+
+@media(max-width:600px){
+ .hero{
+  padding:75px 18px;
+ }
+
+ .hero:before,.hero:after{
+  width:150px;
+  height:150px;
+ }
+
+ main{
+  padding:20px 14px;
+ }
+
+ .card{
+  padding:20px;
+ }
+
+ h2{
+  font-size:20px;
+ }
+
+ .games{
+  grid-template-columns:1fr;
+ }
+
+ .game{
+  padding:22px 15px;
+ }
+
+ h1{
+  letter-spacing:2px;
+ }
 }
 </style>
 </head>
@@ -220,7 +412,11 @@ footer{
 
 <div class="hero">
 <div class="tag">EVENT 05 • GAMING TOURNAMENT</div>
+
 <h1>E-<span>SPORTS</span></h1>
+
+<div class="line"></div>
+
 <p>
 Build your squad. Choose your game. Compete for glory.<br>
 Welcome to the TECHNOVATE Gaming Arena 2027.
@@ -231,6 +427,7 @@ Welcome to the TECHNOVATE Gaming Arena 2027.
 
 <div class="card">
 <h2>About the Tournament</h2>
+
 <p class="note">
 Join the TECHNOVATE E-Sports tournament with your team.
 Choose one of the available games and register your squad
@@ -239,7 +436,9 @@ to participate in the competition.
 </div>
 
 <div class="card">
+
 <h2>Choose Your Game</h2>
+
 <p class="note">Select one game to continue with team registration.</p>
 
 <div class="games">
@@ -265,11 +464,14 @@ to participate in the competition.
 </div>
 
 <p class="note" id="selectedGame">No game selected yet.</p>
+
 </div>
 
 <div class="card">
+
 <h2>Tournament Rules</h2>
-<ul style="padding-left:22px;color:#cbbbd8;line-height:2">
+
+<ul class="rules">
 <li>Team participation is compulsory.</li>
 <li>Minimum 3 and maximum 4 members per team.</li>
 <li>Member 1 will be considered the Team Leader.</li>
@@ -278,9 +480,11 @@ to participate in the competition.
 <li>Unfair practices may lead to disqualification.</li>
 <li>Game-specific rules will be announced by coordinators.</li>
 </ul>
+
 </div>
 
 <div class="card" id="registrationSection">
+
 <h2>Team Registration</h2>
 
 <form id="teamForm">
@@ -293,6 +497,7 @@ to participate in the competition.
 placeholder="Enter your team name" required>
 
 <label>Number of Team Members</label>
+
 <select id="memberCount" required>
 <option value="">Select members</option>
 <option value="3">3 Members</option>
@@ -301,7 +506,7 @@ placeholder="Enter your team name" required>
 
 <div id="members"></div>
 
-<button type="submit">Register Your Team</button>
+<button type="submit">REGISTER YOUR TEAM</button>
 
 <div id="status" class="status"></div>
 
@@ -315,6 +520,7 @@ placeholder="Enter your team name" required>
 </footer>
 
 <script type="module">
+
 import { db } from "./firebase.js";
 
 import {
@@ -330,7 +536,7 @@ const gameName = document.getElementById("gameName");
 const selectedGame = document.getElementById("selectedGame");
 const registrationSection = document.getElementById("registrationSection");
 
-function chooseGame(element) {
+function chooseGame(element){
 
  selected = element.dataset.game;
 
@@ -351,14 +557,14 @@ function chooseGame(element) {
 }
 
 gameCards.forEach(game => {
- game.addEventListener("click", () => chooseGame(game));
+ game.addEventListener("click",() => chooseGame(game));
 });
 
 const countSelect = document.getElementById("memberCount");
 const members = document.getElementById("members");
 const form = document.getElementById("teamForm");
 
-countSelect.addEventListener("change", function(){
+countSelect.addEventListener("change",function(){
 
  members.innerHTML = "";
 
@@ -406,7 +612,7 @@ countSelect.addEventListener("change", function(){
 
 });
 
-form.addEventListener("submit", async function(e){
+form.addEventListener("submit",async function(e){
 
  e.preventDefault();
 
@@ -474,11 +680,12 @@ form.addEventListener("submit", async function(e){
  }finally{
 
   button.disabled = false;
-  button.textContent = "Register Your Team";
+  button.textContent = "REGISTER YOUR TEAM";
 
  }
 
 });
+
 </script>
 
 </body>
